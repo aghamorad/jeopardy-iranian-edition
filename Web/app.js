@@ -6438,35 +6438,31 @@ function initUpdate() {
     var rowNote = el('settings-update-note');
     if (rowNote) rowNote.textContent = fresh ? T('update.newer', vars) : '';
 
-    /* The card. `idle` means nobody has asked yet, so it says nothing rather than
-       claiming the shelf was out of reach. */
     var status = el('update-status');
     if (status) {
+      var customMsg = Update.message && Update.message();
       status.textContent =
+        customMsg            ? customMsg :
         state === 'idle'     ? '' :
         state === 'checking' ? T('update.checking') :
+        state === 'updating' ? 'Updating…' :
         state === 'stale'    ? T('update.stale', vars) :
         state === 'current'  ? T('update.current') :
                                T('update.unknown');
     }
 
-    /* One button wearing two labels. Checking is not something to ask for twice
-       at once, so it stands down while a check is in the air. */
     var label = el('update-action-label');
-    if (label) label.textContent = fresh ? T('update.get', vars) : T('update.check');
+    if (label) label.textContent = state === 'updating' ? 'Updating…' : (fresh ? T('update.get', vars) : T('update.check'));
     var action = el('update-action');
     if (action) {
       action.classList.toggle('pill-primary', fresh);
-      action.disabled = state === 'checking';
+      action.disabled = state === 'checking' || state === 'updating';
     }
   }
 
   function openCard() {
     Sound.sfx('select');
     el('update-panel').hidden = false;
-    /* Opening the card is asking. A player who came here has been told nothing
-       if the check that ran at boot never got an answer, so try again — this is
-       the one moment somebody is definitely waiting for it. */
     var state = Update.state();
     if (state === 'idle' || state === 'unknown') Update.check();
   }
@@ -6476,7 +6472,7 @@ function initUpdate() {
 
   el('update-action').addEventListener('click', function () {
     Sound.sfx('select');
-    if (Update.state() === 'stale') Update.open(Update.notesURL());
+    if (Update.state() === 'stale') Update.install();
     else Update.check();
   });
 

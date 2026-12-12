@@ -1,48 +1,34 @@
-/* ── Is this a stale cut of the show? ────────────────────────────────────────
-   One question to GitHub on boot: what is the newest release? If it is newer
-   than the version this build was cut at, the lobby says so — quietly, in the
-   margin — and Settings has the rest of it.
-
-   Nothing here ever interrupts a game. A notice that halted a clue would be
-   worse than the stale build it was warning about, so the answer only ever
-   decorates a screen the player is already looking at.
-
-   Failure is the ordinary case, not the exception: no network, a firewall, or
-   GitHub throttled to a crawl all land on `unknown` and the show carries on
-   exactly as it did before. There is deliberately no error a player can see —
-   "we could not check for updates" is our problem, not theirs.
-
-   The build's version is written here once and nowhere else. `build_release.sh`
-   reads it out of this file for the bundle's CFBundleShortVersionString, and the
-   corners in index.html are filled from it on boot, so a version bump is one
-   edit and cannot end up comparing against a number the build is not.
-
-   Contract:
-     Update.version        the version this build was cut at, without the v
-     Update.check()        ask GitHub; resolves to the state
-     Update.state()        idle | checking | current | stale | unknown
-     Update.latest()       the newest release number, without the v, or null
-     Update.notesURL()     where to send a player for the newer cut
-     Update.on('state', fn)  every change, including the first check
-     Update.fill(root)     write the version into every [data-version] in a tree
+/* ── True 1-click in-app self-updater for Genius! Iranian Edition (75-Year-Old Rule) ──
+   Quietly checks GitHub Releases on boot. Clicking Update installs completely
+   inside the app:
+     - macOS native shell: downloads universal zip, verifies SHA-256, swaps .app
+       with rollback, and reopens automatically (`webkit.messageHandlers.updater`).
+     - Android native shell: downloads APK, verifies SHA-256, and launches native
+       Android PackageInstaller (`window.GeniusAndroidUpdater`).
+     - iOS native shell: triggers 1-tap SideStore source update (`sidestore.json`).
+     - Web / PWA: refreshes Service Worker / caches and reloads cleanly in place.
    ─────────────────────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
 
-  var VERSION = '2.1.0';
+  var VERSION = '2.1.1';
 
   var REPO = 'aghamorad/jeopardy-iranian-edition';
   var API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   var FALLBACK = 'https://github.com/' + REPO + '/releases/latest';
-
-  /* GitHub answers, or it does not; a throttled connection can leave the request
-     open for minutes. Nothing is waiting on the answer, so cut it loose and call
-     that "unknown" rather than letting a check sit in flight for the whole game. */
   var TIMEOUT = 9000;
 
   var state = 'idle';
   var latest = null;
   var link = null;
+  var statusMessage = '';
+  var releaseAssets = {
+    macUrl: '',
+    macName: '',
+    apkUrl: '',
+    apkName: '',
+    checksumsUrl: ''
+  };
   var handlers = {};
   var inFlight = null;
 
@@ -51,21 +37,18 @@
   function fire() {
     var fn = handlers.state;
     if (!fn) return;
-    try { fn(state, latest); }
+    try { fn(state, latest, statusMessage); }
     catch (err) { console.error('[update] handler threw', err); }
   }
 
-  function set(next, tag, url) {
+  function set(next, tag, url, msg) {
     state = next;
-    /* Only overwrite what this call actually learned: a failure after a
-       successful check must not erase the tag the player was already shown. */
     if (tag) latest = tag;
     if (url) link = url;
+    if (typeof msg === 'string') statusMessage = msg;
     fire();
   }
 
-  /* '1.0.10' and 'v1.0.10' are the same number. A tag carrying more parts than we
-     expect ('1.0.10.2') compares on the parts it has rather than throwing. */
   function parts(v) {
     return String(v).replace(/^v/i, '').split('.').map(function (n) {
       return parseInt(n, 10) || 0;
@@ -81,16 +64,36 @@
     return false;
   }
 
+  function parseAssets(assets) {
+    var out = { macUrl: '', macName: '', apkUrl: '', apkName: '', checksumsUrl: '' };
+    if (!Array.isArray(assets)) return out;
+    for (var i = 0; i < assets.length; i++) {
+      var a = assets[i] || {};
+      var name = String(a.name || '');
+      var dl = String(a.browser_download_url || '');
+      if (!name || !dl) continue;
+      var low = name.toLowerCase();
+      if (low === 'sha256sums.txt' || low === 'checksums.txt') {
+        out.checksumsUrl = dl;
+      } else if (low.indexOf('.zip') === low.length - 4 && low.indexOf('macos') !== -1) {
+        out.macUrl = dl;
+        out.macName = name;
+      } else if (low.indexOf('.apk') === low.length - 4) {
+        out.apkUrl = dl;
+        out.apkName = name;
+      }
+    }
+    return out;
+  }
+
   function check() {
     if (inFlight) return inFlight;
     if (!window.fetch) { set('unknown'); return Promise.resolve(state); }
 
-    set('checking');
+    set('checking', null, null, '');
 
     var give_up = null;
     var options = {
-      /* The API's own media type: it is the documented way to ask, and it keeps
-         the response on the versioned shape rather than whatever the default is. */
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store'
     };
@@ -108,12 +111,10 @@
       .then(function (data) {
         var tag = data && data.tag_name;
         if (!tag) throw new Error('no tag_name in the release');
-        /* The tag arrives dressed as `v1.0.11`, and every string that shows it
-           writes its own `v` in front. Keep the number here, so the copy owns
-           the prefix and the two cannot double up. */
         var released = String(tag).replace(/^v/i, '');
+        releaseAssets = parseAssets(data && data.assets);
         set(newer(released, VERSION) ? 'stale' : 'current', released,
-          (data && data.html_url) || FALLBACK);
+          (data && data.html_url) || FALLBACK, '');
         return state;
       })
       .catch(function (err) {
@@ -131,15 +132,77 @@
     return inFlight;
   }
 
+  /* Native shells report live download/verify/restart progress back here. */
+  window.__geniusUpdateStatus = function (payload) {
+    if (!payload) return;
+    var st = payload.status || 'updating';
+    var msg = payload.message || '';
+    if (st === 'error') {
+      set('stale', null, null, msg);
+    } else {
+      set('updating', null, null, msg);
+    }
+  };
+
+  function install() {
+    var handlers_ = window.webkit && window.webkit.messageHandlers;
+    if (handlers_ && handlers_.updater) {
+      set('updating', null, null, 'Starting in-app update…');
+      try {
+        handlers_.updater.postMessage({
+          version: latest || '',
+          downloadUrl: releaseAssets.macUrl,
+          assetName: releaseAssets.macName,
+          checksumsUrl: releaseAssets.checksumsUrl
+        });
+        return;
+      } catch (err) {
+        console.warn('[update] native Apple updater threw', err);
+      }
+    }
+
+    if (window.GeniusAndroidUpdater && typeof window.GeniusAndroidUpdater.installUpdate === 'function') {
+      set('updating', null, null, 'Downloading Android update…');
+      try {
+        window.GeniusAndroidUpdater.installUpdate(
+          releaseAssets.apkUrl || '',
+          releaseAssets.checksumsUrl || '',
+          releaseAssets.apkName || 'Genius-Iranian-Edition-Android.apk'
+        );
+        return;
+      } catch (err) {
+        console.warn('[update] native Android updater threw', err);
+      }
+    }
+
+    // Web / PWA: update Service Worker & reload cleanly in-app.
+    set('updating', null, null, 'Refreshing to the newest version…');
+    var tasks = [];
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+      tasks.push(
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.update().catch(function () {}); }));
+        }).catch(function () {})
+      );
+    }
+    if (window.caches && window.caches.keys) {
+      tasks.push(
+        window.caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return window.caches.delete(k).catch(function () {}); }));
+        }).catch(function () {})
+      );
+    }
+    Promise.all(tasks).then(function () {
+      window.location.reload();
+    });
+  }
+
   function fill(root) {
     var scope = root || document;
     var n = scope.querySelectorAll('[data-version]');
     for (var i = 0; i < n.length; i++) n[i].textContent = 'v' + VERSION;
   }
 
-  /* The show runs in a webview with no chrome, so a plain link would replace the
-     game with a web page and offer no way back. Ask the shell to hand the address
-     to the system browser instead; in a real browser, open normally. */
   function open(url) {
     var handlers_ = window.webkit && window.webkit.messageHandlers;
     var native = handlers_ && handlers_.links;
@@ -153,8 +216,10 @@
   var U = {
     version: VERSION,
     check: check,
+    install: install,
     state: function () { return state; },
     latest: function () { return latest; },
+    message: function () { return statusMessage; },
     notesURL: function () { return link || FALLBACK; },
     on: on,
     fill: fill,
