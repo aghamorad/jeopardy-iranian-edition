@@ -155,7 +155,22 @@ final class ShowUpdater: NSObject, WKScriptMessageHandler {
     }
 
     #if os(macOS)
+    private static func isAllowedReleaseURL(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https",
+              let host = url.host?.lowercased() else { return false }
+        if host == "github.com" {
+            return url.path.hasPrefix("/aghamorad/jeopardy-iranian-edition/releases/")
+        }
+        return host == "objects.githubusercontent.com"
+            || host == "release-assets.githubusercontent.com"
+    }
+
     private func runMacUpdate(version: String, downloadURL: URL, assetName: String, checksumsURL: URL?) async {
+        guard Self.isAllowedReleaseURL(downloadURL),
+              (checksumsURL == nil || Self.isAllowedReleaseURL(checksumsURL!)) else {
+            notifyWeb(status: "error", message: "Refused untrusted update URL.")
+            return
+        }
         let targetApp = Bundle.main.bundleURL.standardizedFileURL
         guard targetApp.pathExtension == "app" else {
             notifyWeb(status: "error", message: "In-app replacement only runs from a packaged .app bundle.")
@@ -185,11 +200,16 @@ final class ShowUpdater: NSObject, WKScriptMessageHandler {
             }
             try FileManager.default.moveItem(at: tmpZip, to: zipURL)
 
-            if let checksumsURL,
-               let (sumData, _) = try? await URLSession.shared.data(from: checksumsURL),
-               let sumText = String(data: sumData, encoding: .utf8),
-               let expected = Self.parseExpectedSha256(sumText, assetName: assetName) {
+            if let checksumsURL {
                 notifyWeb(status: "updating", message: "Verifying download integrity (SHA-256)…")
+                guard let (sumData, sumResp) = try? await URLSession.shared.data(from: checksumsURL),
+                      let sumHTTP = sumResp as? HTTPURLResponse, (200..<300).contains(sumHTTP.statusCode),
+                      let sumText = String(data: sumData, encoding: .utf8),
+                      let expected = Self.parseExpectedSha256(sumText, assetName: assetName) else {
+                    try? FileManager.default.removeItem(at: stageDir)
+                    notifyWeb(status: "error", message: "Could not verify SHA-256 checksum; update was aborted safely.")
+                    return
+                }
                 let actual = try Self.sha256Hex(of: zipURL)
                 guard actual.lowercased() == expected.lowercased() else {
                     try? FileManager.default.removeItem(at: stageDir)

@@ -261,10 +261,30 @@ public class MainActivity extends Activity {
      * `window.GeniusAndroidUpdater.installUpdate(apkUrl, checksumsUrl, assetName)`.
      */
     private final class AndroidUpdater {
+        private boolean isAllowedReleaseUrl(String raw) {
+            if (raw == null || raw.isEmpty()) return false;
+            try {
+                URL u = new URL(raw);
+                if (!"https".equalsIgnoreCase(u.getProtocol())) return false;
+                String host = u.getHost() == null ? "" : u.getHost().toLowerCase();
+                if ("github.com".equals(host)) {
+                    return u.getPath() != null && u.getPath().startsWith("/aghamorad/jeopardy-iranian-edition/releases/");
+                }
+                return host.equals("objects.githubusercontent.com")
+                        || host.equals("release-assets.githubusercontent.com");
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public void installUpdate(final String apkUrl, final String checksumsUrl, final String assetName) {
-            if (apkUrl == null || apkUrl.isEmpty()) {
-                postStatus("error", "No Android update package was found for this release.");
+            if (!isAllowedReleaseUrl(apkUrl)) {
+                postStatus("error", "Refused untrusted update URL.");
+                return;
+            }
+            if (checksumsUrl != null && !checksumsUrl.isEmpty() && !isAllowedReleaseUrl(checksumsUrl)) {
+                postStatus("error", "Refused untrusted checksum URL.");
                 return;
             }
             new Thread(() -> {
@@ -279,13 +299,16 @@ public class MainActivity extends Activity {
                         postStatus("updating", "Verifying download integrity (SHA-256)…");
                         String sums = downloadText(checksumsUrl);
                         String expected = parseExpectedSha256(sums, assetName);
-                        if (expected != null && !expected.isEmpty()) {
-                            String actual = sha256File(apk);
-                            if (!expected.equalsIgnoreCase(actual)) {
-                                apk.delete();
-                                postStatus("error", "Update failed SHA-256 verification and was discarded.");
-                                return;
-                            }
+                        if (expected == null || expected.isEmpty()) {
+                            apk.delete();
+                            postStatus("error", "Could not verify SHA-256 checksum; update aborted safely.");
+                            return;
+                        }
+                        String actual = sha256File(apk);
+                        if (!expected.equalsIgnoreCase(actual)) {
+                            apk.delete();
+                            postStatus("error", "Update failed SHA-256 verification and was discarded.");
+                            return;
                         }
                     }
 
