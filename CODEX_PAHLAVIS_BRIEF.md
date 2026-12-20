@@ -158,7 +158,7 @@ expected to come back for a ruling before the art is drawn on top of it.
 
 - **The syllabus** — the course is Dr Stephanie Cronin's *Iranian History from 1905 to 1979*,
   Michaelmas 2016. The PDF is in the Drive folder
-  `~/Library/CloudStorage/GoogleDrive-aghamorad2000@gmail.com/My Drive/Jeopardy - Iranian Edition/Jeopardy - Courses - Sources/Pahlavis (Michaelmas 2016)/Pahlavis Syllabus, 2016/`.
+  `~/Library/CloudStorage/GoogleDrive-<account>/My Drive/Jeopardy - Iranian Edition/Jeopardy - Courses - Sources/Pahlavis (Michaelmas 2016)/Pahlavis Syllabus, 2016/`.
   Read it before writing a rail. Its honest shape matters: **weeks 5, 6 and 7 are thin, and
   week 6 is a single article already filed under week 4.** Report that; do not pad it into a
   symmetrical ten.
