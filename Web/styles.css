@@ -515,19 +515,34 @@ html[dir="rtl"] .boot-fill { transform-origin: right center; }
    a byline. It sits below the chooser, so it is the last thing read and the
    first thing to fall behind the fold on a short window — the right order for
    the least important line on the screen. */
-.credit {
-  /* A shade more air above it than the stack's own gap, so it reads as the
-     foot of the door rather than one more line of the chooser's captions it
-     happens to be sitting under. */
+.credit-wrap {
   margin: clamp(6px, 1.6vh, 18px) 0 0;
-  font-family: var(--display);
-  font-size: clamp(9px, 0.74vw, 12px);
-  letter-spacing: 0.13em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5px;
   color: var(--ink-faint);
-  text-shadow: var(--halo);
-  opacity: 0.85;
+  opacity: 0.30;
+  user-select: none;
 }
-.credit-name { color: var(--ink-dim); }
+.bm-octo {
+  width: 10px;
+  height: 9px;
+  display: inline-block;
+  flex: 0 0 auto;
+  background-color: currentColor;
+  -webkit-mask: url('assets/benign-monster-octopus.png') center / contain no-repeat;
+  mask: url('assets/benign-monster-octopus.png') center / contain no-repeat;
+}
+.credit {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 7.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: currentColor;
+}
+.credit-name { color: currentColor; }
 
 /* Quiet studio directory beneath the creator byline: matches the stage's
    smoked obsidian glass, hairline rules, and tracked display typography
