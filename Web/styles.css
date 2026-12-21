@@ -4353,15 +4353,21 @@ html[dir="rtl"] .edition-main .edition-enter { padding: 0 7px; }
 
   .rail, .corner { display: none !important; }
 
-  /* ── Front Door Screen ─────────────────────────────────────── */
+  /* ── Front Door Screen (zero scroll on phone) ──────────────── */
   #screen-front.is-active {
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
+    overflow: hidden !important;
+  }
+  #screen-front > .plate {
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
   }
   #screen-front .center {
-    padding: clamp(10px, 1.4dvh, 18px) 14px calc(12px + env(safe-area-inset-bottom));
-    gap: clamp(6px, 0.9dvh, 10px);
-    justify-content: safe center;
+    height: 100% !important;
+    overflow: hidden !important;
+    padding: clamp(6px, 1dvh, 14px) 12px calc(10px + env(safe-area-inset-bottom));
+    gap: clamp(4px, 0.7dvh, 8px);
+    justify-content: center;
   }
   /* Language Switcher: Prominent, tactile, placed at the top on mobile */
   #screen-front .menu-inline,
@@ -5782,5 +5788,61 @@ button:focus-visible,
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ── Zero-Scroller Phone Viewport Lock (≤ 640px) ─────────────────────────── */
+@media (max-width: 640px) {
+  html, body, #app {
+    height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+  .screen,
+  .screen.is-active,
+  #screen-front,
+  #screen-front.is-active,
+  #screen-front > .plate,
+  #screen-front .center {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #screen-front .center {
+    padding: max(8px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)) !important;
+    gap: clamp(4px, 0.7dvh, 8px) !important;
+    justify-content: center !important;
+  }
+  #screen-front .brand-wordmark {
+    width: min(62vw, 260px, 34dvh) !important;
+  }
+  #screen-front > .plate > .center > .tagline {
+    font-size: clamp(10.5px, 1.55dvh, 12px) !important;
+    line-height: 1.35 !important;
+    max-width: 92vw !important;
+  }
+  #screen-front .circle-row {
+    gap: 8px !important;
+  }
+  #screen-front .circle {
+    width: min(92px, calc((92vw - 16px) / 3)) !important;
+  }
+  .edition-card {
+    height: clamp(150px, 24dvh, 196px) !important;
+  }
+  .edition-body {
+    padding: 8px 10px !important;
+    gap: 3px !important;
+  }
+  .clue-stage,
+  .clue-card,
+  .modal-card,
+  .online-modal {
+    overflow: hidden !important;
+  }
+  .clue-text {
+    font-size: clamp(16px, 3.2dvh, 24px) !important;
+    line-height: 1.35 !important;
+  }
+}
+
 
 
