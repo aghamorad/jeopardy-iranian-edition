@@ -16,6 +16,8 @@ targets:
         excludes:
           - "Resources"
       - path: Assets.xcassets
+      - path: JeopardyIOS/PrivacyInfo.xcprivacy
+        buildPhase: resources
       # The show itself, verbatim. A folder reference copies the whole tree into
       # the bundle byte for byte — `index.html`, `styles.css`, `app.js`, every
       # asset and the clue bank — so nothing is re-encoded on the way in.
