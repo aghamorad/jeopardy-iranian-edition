@@ -218,7 +218,7 @@ html[data-screen="front"] .stage-bg {
   box-shadow: inset 0 0 16vw 5vw rgba(0,0,0,0.7);
 }
 
-#app { position: relative; z-index: 1; height: 100vh; height: 100dvh; }
+#app { position: relative; z-index: 1; height: 100dvh; }
 
 /* ── Screens ──────────────────────────────────────────────── */
 
@@ -229,7 +229,7 @@ html[data-screen="front"] .stage-bg {
 }
 .screen.is-active {
   opacity: 1; visibility: visible; pointer-events: auto;
-  height: 100vh; height: 100dvh; overflow: hidden;
+  height: 100dvh; overflow: hidden;
 }
 
 .plate { position: relative; height: 100%; width: 100%; }
@@ -1062,8 +1062,9 @@ html[dir="rtl"] #screen-lobby .menu .pill {
 .name-field input {
   flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
   font-size: clamp(10px, 0.8vw, 13px); letter-spacing: var(--caps);
-  text-transform: uppercase; outline: none;
+  text-transform: uppercase;
 }
+.name-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
 .name-field input::placeholder { color: var(--ink-faint); }
 
 /* A robot's seat is a caption, not a field: its name is the host's joke and
@@ -1768,12 +1769,13 @@ html[dir="rtl"] #screen-lobby .menu .pill {
   border: 1px solid var(--hair);
   background: rgba(10,10,12,0.6);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: var(--ink); outline: none;
+  color: var(--ink);
   /* A control does not inherit type the way a div does, so the face is named. */
   font-family: inherit; font-size: clamp(12px, 1.05vw, 17px);
   letter-spacing: 0.02em;
   transition: background 0.16s, border-color 0.16s;
 }
+.write-input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .write-input::placeholder {
   font-size: clamp(9.5px, 0.74vw, 12px); letter-spacing: var(--caps);
   text-transform: uppercase; color: var(--ink-faint);
@@ -1891,9 +1893,10 @@ html[dir="rtl"] #screen-lobby .menu .pill {
 }
 .wager-range {
   -webkit-appearance: none; appearance: none;
-  width: 100%; height: 3px; border-radius: 2px; outline: none; cursor: pointer;
+  width: 100%; height: 3px; border-radius: 2px; cursor: pointer;
   background: linear-gradient(90deg, var(--green) 0%, #f4f1ea 50%, var(--red) 100%);
 }
+.wager-range:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 .wager-range::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 20px; height: 20px; border-radius: 999px;
@@ -3939,11 +3942,12 @@ html[dir="rtl"] .edition-main .edition-enter { padding: 0 7px; }
   border: 1px solid var(--hair);
   background: rgba(10,10,12,0.6);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  color: var(--ink); outline: none;
+  color: var(--ink);
   font-family: var(--sans); font-size: clamp(12px, 0.95vw, 15px);
   letter-spacing: 0.02em; text-align: center;
   transition: border-color 0.16s, background 0.16s;
 }
+.online-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .online-field input::placeholder { color: var(--ink-faint); }
 .online-field input:focus { border-color: rgba(255,255,255,0.4); background: rgba(22,22,26,0.82); }
 #online-code-input { letter-spacing: 0.42em; text-indent: 0.42em; font-size: clamp(15px, 1.3vw, 21px); }
@@ -4723,7 +4727,7 @@ html[dir="rtl"] .edition-main .edition-enter { padding: 0 7px; }
     border: none;
     background: transparent;
     color: var(--ink-dim);
-    transition: all 0.18s ease;
+    transition: background-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
   }
   [dir="rtl"] .segmented button {
     font-family: var(--fa);
@@ -4838,7 +4842,7 @@ html[dir="rtl"] .edition-main .edition-enter { padding: 0 7px; }
     letter-spacing: 0.05em;
     color: var(--ink-dim);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
