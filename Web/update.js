@@ -14,6 +14,7 @@
   var VERSION = '2.1.1';
 
   var REPO = 'aghamorad/jeopardy-iranian-edition';
+  var PAGES_VERSION = 'https://aghamorad.github.io/jeopardy-iranian-edition/version.json';
   var API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   var FALLBACK = 'https://github.com/' + REPO + '/releases/latest';
   var TIMEOUT = 9000;
@@ -103,19 +104,40 @@
       give_up = setTimeout(function () { ctl.abort(); }, TIMEOUT);
     }
 
-    inFlight = window.fetch(API, options)
-      .then(function (res) {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        var tag = data && data.tag_name;
-        if (!tag) throw new Error('no tag_name in the release');
-        var released = String(tag).replace(/^v/i, '');
-        releaseAssets = parseAssets(data && data.assets);
-        set(newer(released, VERSION) ? 'stale' : 'current', released,
-          (data && data.html_url) || FALLBACK, '');
+    function tryPagesVersion() {
+      return window.fetch(PAGES_VERSION, { cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (d) {
+          var v = String((d && (d.version || d.tag)) || '').replace(/^v/i, '').trim();
+          if (!v) throw new Error('empty version');
+          return { version: v, url: (d && d.releaseUrl) || FALLBACK, assets: Array.isArray(d && d.assets) ? d.assets : [] };
+        });
+    }
+
+    inFlight = tryPagesVersion()
+      .then(function (info) {
+        releaseAssets = parseAssets(info.assets);
+        set(newer(info.version, VERSION) ? 'stale' : 'current', info.version, info.url, '');
         return state;
+      })
+      .catch(function () {
+        return window.fetch(API, options)
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var tag = data && data.tag_name;
+            if (!tag) throw new Error('no tag_name in the release');
+            var released = String(tag).replace(/^v/i, '');
+            releaseAssets = parseAssets(data && data.assets);
+            set(newer(released, VERSION) ? 'stale' : 'current', released,
+              (data && data.html_url) || FALLBACK, '');
+            return state;
+          });
       })
       .catch(function (err) {
         if (give_up) clearTimeout(give_up);
