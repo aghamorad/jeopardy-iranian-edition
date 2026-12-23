@@ -342,3 +342,6 @@ aliases or citation they share (patch one twin of an `_encore` pair and you have
 the other). Run them against the archive validators, not instead of them.
 
 A warning is not a pass with a footnote. Read every line the checker prints.
+
+## Web Update File Reminder
+- Always bump `Web/version.json` (`version`, `tag`, `releaseUrl`) alongside `Web/update.js` and every new GitHub release tag so the GitHub Pages web version detects updates without hitting the GitHub REST API rate limit.
