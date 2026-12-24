@@ -28,16 +28,16 @@
       fa: 'انقلاب، جنگ، ولایت فقیه، جناح‌ها، تحریم، جنسیت و اقلیت‌ها؛ ده هفته، چهل‌ودو متن درسی، و نظر داغت به‌شکلی مشکوک از همهٔ پاورقی‌ها جان سالم به در برده است.'
     },
     tile: 'courses/iran-in-world-politics/assets/tile-course.png?v=20260915-globe-22',
-    hero: 'courses/iran-in-world-politics/assets/stage-backdrop-course.png?v=20260915-globe-22',
-    logo: 'courses/iran-in-world-politics/assets/logo-wordmark-course.png?v=20261121-genius-1',
-    logoFa: 'courses/iran-in-world-politics/assets/logo-wordmark-course-fa.png?v=20261121-genius-1',
+    hero: 'courses/iran-in-world-politics/assets/stage-backdrop-course.png?v=20261224-genius-5',
+    logo: 'courses/iran-in-world-politics/assets/logo-wordmark-course.png?v=20261224-genius-5',
+    logoFa: 'courses/iran-in-world-politics/assets/logo-wordmark-course-fa.png?v=20261224-genius-5',
     /* The art the registry has no key of its own for. `tile`, `hero` and `logo`
        are named above; everything else a course owns is named here, so the boot
        pass can warm it before the front door opens. A file that does not exist is
        simply not named — which is why the Qajars' list holds one entry and not
        three. */
     art: [
-      'courses/iran-in-world-politics/assets/logo-wordmark-course-fa.png?v=20261121-genius-1',
+      'courses/iran-in-world-politics/assets/logo-wordmark-course-fa.png?v=20261224-genius-5',
       'courses/iran-in-world-politics/assets/sprite-eskandar.png?v=20260915-globe-22'
     ],
     /* Who teaches it and where. The engine renders this on the selection circle,
@@ -256,8 +256,11 @@
      and `document.documentElement` carries no `data-edition` to read. The boot
      always dispatches — `setEdition` compares against a null current — so the
      listener fires once during startup, before the first paint. */
+  var worn = false;
   function wear(id) {
     var mine = id === 'iran-in-world-politics';
+    if (!mine && !worn) return;
+    worn = mine;
     Object.keys(COURSE).forEach(function (lang) {
       var bag = BAGS[lang];
       var src = mine ? COURSE[lang] : ORIG[lang];
@@ -759,7 +762,7 @@
       window.HOST_VOICE = POOL;
       window.EDITION_SOUND = SOUND;
       window.HOST_PRECLUE = precue;
-    } else {
+    } else if (window.HOST_VOICE === POOL) {
       delete window.HOST_CUE_MAP;
       delete window.HOST_VOICE;
       delete window.EDITION_SOUND;
@@ -951,5 +954,10 @@
     if (clip) enqueue(clip);
   });
 
-  document.addEventListener('editionchange', function (e) { wear(e.detail.id); });
+  document.addEventListener('editionleave', function (e) {
+    if (e.detail && e.detail.id === 'iran-in-world-politics') wear('');
+  });
+  document.addEventListener('editionchange', function (e) {
+    if (e.detail && e.detail.id === 'iran-in-world-politics') wear('iran-in-world-politics');
+  });
 })();

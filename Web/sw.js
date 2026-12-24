@@ -27,7 +27,7 @@ var VERSION = (function () {
   return found ? decodeURIComponent(found[1]) : '0';
 })();
 
-var SW_REV = '20261128-genius-4';
+var SW_REV = '20261224-genius-5';
 var CACHE = 'jeopardy-' + (VERSION.indexOf(SW_REV) !== -1 ? VERSION : VERSION + '-' + SW_REV);
 
 /* The page itself, for a request that arrives with no network at all. Everything
@@ -107,17 +107,16 @@ function wardrobe(cache, url) {
   }).catch(function () {});
 }
 
+/* Lightweight shell precache: keep install fast and avoid saturating the
+   browser's connection pool with 23+ MB of clue banks and inactive course
+   backdrops on first load. All other scripts, images, and audio are cached
+   lazily as the page requests them. */
 function precache() {
   return caches.open(CACHE).then(function (cache) {
-    return fetch(SCOPE + 'index.html').then(function (response) {
-      return response && response.ok ? response.text() : '';
-    }).catch(function () { return ''; }).then(function (html) {
-      var kit = named(html);
-      var jobs = kit.files.map(function (url) { return keep(cache, url); });
-      return Promise.all(jobs.concat(kit.sheets.map(function (url) {
-        return wardrobe(cache, url);
-      })));
-    });
+    return Promise.all([
+      keep(cache, SCOPE),
+      keep(cache, SCOPE + 'index.html')
+    ]);
   });
 }
 
@@ -146,9 +145,7 @@ self.addEventListener('activate', function (event) {
           .then(function (clients) {
             clients.forEach(function (client) {
               try { client.postMessage({ type: 'SW_UPDATED', cache: CACHE, purged: purgedOldCache }); } catch (e) {}
-              if (purgedOldCache && client.navigate) {
-                client.navigate(client.url).catch(function () {});
-              }
+              /* Let app.js perform a single guarded reload via controllerchange / SW_UPDATED. */
             });
           });
       })

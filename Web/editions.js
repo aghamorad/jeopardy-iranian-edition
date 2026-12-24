@@ -85,6 +85,10 @@ window.setEdition = function (id, persist) {
   if (!document.dispatchEvent(new CustomEvent('beforeeditionchange', {
     cancelable: true, detail: { id: id }
   }))) return;
+  var prev = current;
+  if (prev) {
+    document.dispatchEvent(new CustomEvent('editionleave', { detail: { id: prev, next: id } }));
+  }
   current = id;
   /* The skin hooks off this attribute, the way the existing RTL rules hook off
      `html[dir]`. It is set before the event fires so a listener may read it. */
@@ -141,10 +145,10 @@ window.registerEdition({
   /* Art is cached by URL, and the WebView shells keep it across launches, so a
      repainted hero would otherwise never reach anyone who had already seen the old
      one. Version the path the same way `index.html` versions the scripts. */
-  hero: 'assets/hero-main.png?v=20260915-globe-22',
-  logo: 'assets/logo-wordmark.png?v=20261121-genius-1',
-  logoFa: 'assets/logo-wordmark-fa.png?v=20261121-genius-1',
-  art: ['assets/logo-wordmark-fa.png?v=20261121-genius-1'],
+  hero: 'assets/hero-main.png?v=20261224-genius-5',
+  logo: 'assets/logo-wordmark.png?v=20261224-genius-5',
+  logoFa: 'assets/logo-wordmark-fa.png?v=20261224-genius-5',
+  art: ['assets/logo-wordmark-fa.png?v=20261224-genius-5'],
   /* Her, in the same shape a course declares its professor and its institution:
      an edition's own copy in both languages, not an i18n key. This is what the
      title card prints on MAIN's imprint — see the course for the other half. */
@@ -160,18 +164,27 @@ function syncLogos() {
   var activeId = current || (mainEd && mainEd.id) || 'general';
   var activeEd = BY_ID[activeId] || mainEd;
 
+  function swapImg(img, nextSrc, nextAlt, keepEmptyAlt) {
+    if (!img || !nextSrc) return;
+    if (!keepEmptyAlt || img.getAttribute('alt')) img.setAttribute('alt', nextAlt);
+    if (img.getAttribute('src') === nextSrc) return;
+    img.decoding = 'async';
+    var clear = function () { img.style.visibility = ''; };
+    img.style.visibility = 'hidden';
+    img.addEventListener('load', clear, { once: true });
+    img.addEventListener('error', clear, { once: true });
+    img.setAttribute('src', nextSrc);
+    if (img.complete && img.naturalWidth) clear();
+  }
+
   if (mainEd) {
     var mainSrc = (lang === 'fa' && mainEd.logoFa) ? mainEd.logoFa : mainEd.logo;
     var mainAlt = lang === 'fa' ? 'نابغه! — نسخهٔ ایرانی' : 'GENIUS! — Iranian Edition';
     var bootLogo = document.getElementById('boot-logo');
-    if (bootLogo && mainSrc) {
-      bootLogo.setAttribute('src', mainSrc);
-      bootLogo.setAttribute('alt', mainAlt);
-    }
+    if (bootLogo) swapImg(bootLogo, mainSrc, mainAlt, false);
     var doorMarks = document.querySelectorAll('.brand-wordmark');
     for (var i = 0; i < doorMarks.length; i++) {
-      if (mainSrc) doorMarks[i].setAttribute('src', mainSrc);
-      doorMarks[i].setAttribute('alt', mainAlt);
+      swapImg(doorMarks[i], mainSrc, mainAlt, false);
     }
   }
 
@@ -182,8 +195,7 @@ function syncLogos() {
     var edAlt = edName ? (brand + ' — ' + edName) : brand;
     var logos = document.querySelectorAll('.logo');
     for (var j = 0; j < logos.length; j++) {
-      if (edSrc) logos[j].setAttribute('src', edSrc);
-      if (logos[j].getAttribute('alt')) logos[j].setAttribute('alt', edAlt);
+      swapImg(logos[j], edSrc, edAlt, true);
     }
   }
 }

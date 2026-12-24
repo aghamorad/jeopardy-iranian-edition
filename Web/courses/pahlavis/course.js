@@ -66,8 +66,8 @@
     },
     /* The Pahlavi circle art; the new key releases the old cached placeholder. */
     tile: 'courses/pahlavis/assets/tile-course.png?v=20260918-pahlavi-art-2',
-    logo: 'courses/pahlavis/assets/logo-wordmark-course.png?v=20261121-genius-1',
-    logoFa: 'courses/pahlavis/assets/logo-wordmark-course-fa.png?v=20261121-genius-1',
+    logo: 'courses/pahlavis/assets/logo-wordmark-course.png?v=20261224-genius-5',
+    logoFa: 'courses/pahlavis/assets/logo-wordmark-course-fa.png?v=20261224-genius-5',
     /* The two banks, by the globals their `<script>` tags set. Live arrays rather
        than copies: `editions.js` and the engine both rebind them by identity when
        the language changes, so a copy here would leave the Persian half of the
@@ -79,7 +79,7 @@
     /* Only the host sprite is preloaded here; stage and wordmark are swapped
        through CSS and `syncEditionLogos()` after their files have landed. */
     art: [
-      'courses/pahlavis/assets/logo-wordmark-course-fa.png?v=20261121-genius-1',
+      'courses/pahlavis/assets/logo-wordmark-course-fa.png?v=20261224-genius-5',
       'courses/pahlavis/assets/sprite-stephanie.png?v=20260918-pahlavi-1'
     ],
     /* Who teaches it and where. Rendered on the selection circle, on the title
@@ -286,8 +286,11 @@
     mirror('#screen-board .rail-fa .rail-list li', id, egos.concat(pick('board.rail.', 5)));
   }
 
+  var worn = false;
   function wear(id) {
     var mine = id === 'pahlavis';
+    if (!mine && !worn) return;
+    worn = mine;
     ['en', 'fa'].forEach(function (lang) {
       var from = mine ? COURSE[lang] : ORIG[lang];
       var bag = BAGS[lang];
@@ -801,8 +804,11 @@
     enqueue(BEAT[d.name]);
   });
 
+  document.addEventListener('editionleave', function (e) {
+    if (e.detail && e.detail.id === 'pahlavis') wear('');
+  });
   document.addEventListener('editionchange', function (e) {
-    wear(e.detail && e.detail.id);
+    if (e.detail && e.detail.id === 'pahlavis') wear('pahlavis');
   });
 
   if (window.peekEdition && window.peekEdition() === 'pahlavis') wear('pahlavis');

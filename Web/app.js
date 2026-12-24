@@ -484,7 +484,7 @@ var Sound = (function () {
   /* A substitution may carry a path: a course keeps its pack with the course, in
      `courses/<id>/assets/audio/`, rather than in the engine's own audio dir. A
      bare name still resolves there, so MAIN's cues are untouched. */
-  var CACHE_V = '20260915-globe-22';
+  var CACHE_V = '20261224-genius-5';
 
   /* One cue can be re-cut without re-cutting the rest. `CACHE_V` is shared by
      every URL built below, so moving it to publish a single replaced file would
@@ -771,11 +771,73 @@ var Sound = (function () {
     }
   }
 
+  /* Short UI stings (select, buzz, armed, correct, incorrect) are played
+     repeatedly on every tap. Caching decoded Web Audio buffers on http(s)
+     avoids creating a new HTMLAudioElement and re-decoding on every click,
+     keeping button taps instantaneous while falling back to <audio> on file://
+     or before a buffer finishes decoding. */
+  var sfxCtx = null;
+  var sfxBufs = {};
+  var sfxLoading = {};
+  var FAST_SFX = { select: 1, buzz: 1, armed: 1, correct: 1, incorrect: 1 };
+
+  function ensureSfxCtx() {
+    if (sfxCtx) return sfxCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || location.protocol === 'file:') return null;
+    try { sfxCtx = new AC(); } catch (e) { sfxCtx = null; }
+    return sfxCtx;
+  }
+
+  function warmSfxBuffer(name) {
+    var key = fileFor(name);
+    if (sfxBufs[key] || sfxLoading[key]) return;
+    var ctx = ensureSfxCtx();
+    if (!ctx || !window.fetch) return;
+    sfxLoading[key] = true;
+    var ext = resolved[name] || '.m4a';
+    fetch(url(name, ext))
+      .then(function (r) { return r && r.ok ? r.arrayBuffer() : null; })
+      .then(function (ab) {
+        if (!ab) return null;
+        return new Promise(function (res) {
+          ctx.decodeAudioData(ab, res, function () { res(null); });
+        });
+      })
+      .then(function (buf) {
+        if (buf) sfxBufs[key] = buf;
+      })
+      .catch(function () {})
+      .finally(function () { delete sfxLoading[key]; });
+  }
+
   function sfx(name, volume) {
     /* A sting fired by a timer behind a covered window is a shot into an empty
        room, and there is nothing on the way back that could pick it up. */
     if (!enabled || away || !name) return;
-    var a = makeEl(name, volume == null ? 0.7 : volume, false);
+    var vol = volume == null ? 0.7 : volume;
+    if (FAST_SFX[name] && location.protocol !== 'file:') {
+      var key = fileFor(name);
+      var ctx = ensureSfxCtx();
+      if (ctx) {
+        if (ctx.state === 'suspended') ctx.resume().catch(function () {});
+        if (sfxBufs[key]) {
+          try {
+            var src = ctx.createBufferSource();
+            src.buffer = sfxBufs[key];
+            var gain = ctx.createGain();
+            gain.gain.value = vol * master;
+            src.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(0);
+            return;
+          } catch (e) { /* fall through to HTMLAudioElement */ }
+        } else {
+          warmSfxBuffer(name);
+        }
+      }
+    }
+    var a = makeEl(name, vol, false);
     release(a);
     a.play().catch(function () {});
   }
@@ -3143,9 +3205,11 @@ function scheduleEarlyLockoutRefresh() {
   if (S.lockoutTimer) { clearTimeout(S.lockoutTimer); S.lockoutTimer = null; }
   var now = Date.now();
   var soonest = Infinity;
-  for (var j = 0; j < S.prematureUntil.length; j++) {
-    if (S.prematureUntil[j] > now && S.prematureUntil[j] < soonest) {
-      soonest = S.prematureUntil[j];
+  var keys = Object.keys(S.prematureUntil);
+  for (var j = 0; j < keys.length; j++) {
+    var until = S.prematureUntil[keys[j]];
+    if (until > now && until < soonest) {
+      soonest = until;
     }
   }
   if (!isFinite(soonest)) return;
@@ -6589,7 +6653,7 @@ function keepOffline() {
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   try {
     var hadController = !!navigator.serviceWorker.controller;
-    var swRev = '20261128-genius-4';
+    var swRev = '20261224-genius-5';
     var reloadOnce = function () {
       try {
         if (sessionStorage.getItem('jeopardy.swReloaded') === swRev) return;
@@ -6652,18 +6716,18 @@ function keepOffline() {
 
 var BOOT_ART = [
   'assets/front-portal.jpg?v=20260915-globe-22',
-  'assets/stage-backdrop.png?v=20260915-globe-22',
+  'assets/stage-backdrop.png?v=20261224-genius-5',
   'assets/globe-lensmap.png?v=20260915-globe-22'
 ];
 
-/* A pass over a warm cache finishes in a few frames, and a screen that appeared
-   and vanished would read as a flash rather than as a title. */
-var BOOT_MIN_MS = 1500;
+/* Keep the boot curtain crisp: long enough to avoid a jarring flash on a warm
+   cache, short enough that returning players land on the front door fast. */
+var BOOT_MIN_MS = 400;
 
 /* Patience, not a verdict: a file still in flight when this runs is left to
    arrive later and the door opens without it. The show is never held shut by a
    file that will not come. */
-var BOOT_SLOW_MS = 8000;
+var BOOT_SLOW_MS = 4000;
 
 /* How many files the pass may have in flight at once. A phone is half the reason
    the number exists — hundreds of open requests is more than a handset will carry,
@@ -6714,22 +6778,30 @@ function bootWarm() {
     hold(BOOT_ART[i]);
   }
 
-  /* Generated from the shipped tree. This covers CSS-only art, every voice and
-     sting, and the fonts as well as the pictures already in the document. */
-  var shipped = window.BOOT_ASSETS || [];
-  if (!local) for (i = 0; i < shipped.length; i++) add(shipped[i].src, shipped[i].kind);
-
+  /* Register versioned edition assets FIRST (before any untagged manifest
+     entries) so ?v= cache-busting tags are never dropped by seen[key].
+     Only warm what the front door and active language actually need — never
+     flood the network with 280+ audio files and inactive editions' backdrops
+     on initial load. */
+  var activeLang = (window.getLang && window.getLang() === 'fa') ? 'fa' : 'en';
   var eds = window.getEditions ? window.getEditions() : [];
   for (i = 0; i < eds.length; i++) {
-    add(eds[i].tile, 'image'); add(eds[i].hero, 'image'); add(eds[i].logo, 'image');
-    if (eds[i].logoFa) add(eds[i].logoFa, 'image');
-    var extra = eds[i].art || [];
-    for (j = 0; j < extra.length; j++) add(extra[j], 'image');
-    /* Every circle on the door wears its edition's tile, and the lockup is the
-       wordmark, so both are the door's own furniture. What an edition wears once
-       it has been opened is not. */
-    hold(eds[i].tile); hold(eds[i].logo);
-    if (eds[i].logoFa) hold(eds[i].logoFa);
+    add(eds[i].tile, 'image');
+    hold(eds[i].tile);
+    var activeLogo = (activeLang === 'fa' && eds[i].logoFa) ? eds[i].logoFa : eds[i].logo;
+    if (activeLogo) {
+      add(activeLogo, 'image');
+      if (eds[i].id === 'general') hold(activeLogo);
+    }
+  }
+
+  /* Warm only the lightweight font files from BOOT_ASSETS (not all 58 MB of
+     course audio and inactive edition art, which now load cleanly on demand). */
+  var shipped = window.BOOT_ASSETS || [];
+  if (!local) {
+    for (i = 0; i < shipped.length; i++) {
+      if (shipped[i].kind === 'font') add(shipped[i].src, 'font');
+    }
   }
 
   /* A `?ed=` link skips the door for one edition's title card, so when this pass
@@ -6746,13 +6818,35 @@ function bootWarm() {
     }
   }
 
-  /* And the figure at the foot of the stage, every show's. She is the one picture
-     that is asked for mid-match rather than at a screen change, so without this
-     the first verdict of a round is where her face arrives. */
-  if (window.HostLayer && window.HostLayer.art) {
-    var floor = window.HostLayer.art();
-    for (i = 0; i < floor.length; i++) add(floor[i], 'image');
+  /* Warm the active edition's own art (hero, logos, sprite) lazily on demand
+     when an edition or language is selected, instead of saturating initial boot. */
+  var warmedEd = {};
+  function warmEditionAssets(edId) {
+    if (local || !edId) return;
+    var langNow = (window.getLang && window.getLang() === 'fa') ? 'fa' : 'en';
+    var key = edId + ':' + langNow;
+    if (warmedEd[key]) return;
+    warmedEd[key] = 1;
+    var all = window.getEditions ? window.getEditions() : [];
+    for (var k = 0; k < all.length; k++) {
+      if (all[k].id !== edId) continue;
+      var imgsToWarm = [all[k].hero, (langNow === 'fa' && all[k].logoFa) ? all[k].logoFa : all[k].logo];
+      if (all[k].art) imgsToWarm = imgsToWarm.concat(all[k].art);
+      for (var m = 0; m < imgsToWarm.length; m++) {
+        if (!imgsToWarm[m]) continue;
+        var im = new Image();
+        im.decoding = 'async';
+        im.src = imgsToWarm[m];
+      }
+      break;
+    }
   }
+  document.addEventListener('editionchange', function (e) {
+    if (e.detail && e.detail.id) warmEditionAssets(e.detail.id);
+  });
+  document.addEventListener('langchange', function () {
+    if (window.peekEdition && window.peekEdition()) warmEditionAssets(window.peekEdition());
+  });
 
   /* Which of them the door is actually waiting on — and they go first. The roster
      is built by appending: the document's pictures, this screen's three, then the
@@ -6804,7 +6898,7 @@ function bootWarm() {
       var target = S.bootTarget || 'front';
       setTimeout(function () {
         if (S.screen === 'boot') show(target);
-      }, 320);
+      }, 150);
     }, pause);
   };
 
