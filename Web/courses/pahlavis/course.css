@@ -86,7 +86,7 @@ html[data-edition="pahlavis"] {
 /* ── The stage ──────────────────────────────────────────────
    Swap the image path, leaving the engine's edge washes on the two accents. */
 html[data-edition="pahlavis"] .stage-bg {
-  background-image: url("assets/stage-backdrop-course.png?v=20260918-pahlavi-art-1");
+  background-image: url("assets/stage-backdrop-course.png?v=20261224-genius-5");
 }
 
 /* ── The wordmark is a scene, not a strip ───────────────────

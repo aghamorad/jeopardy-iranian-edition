@@ -53,12 +53,12 @@
     },
     /* The Qajar circle art; the new key releases the old cached placeholder. */
     tile: 'courses/qajars/assets/tile-course.png?v=20260917-qajar-art-2',
-    logo: 'courses/qajars/assets/logo-wordmark-course.png?v=20261121-genius-1',
-    logoFa: 'courses/qajars/assets/logo-wordmark-course-fa.png?v=20261121-genius-1',
+    logo: 'courses/qajars/assets/logo-wordmark-course.png?v=20261224-genius-5',
+    logoFa: 'courses/qajars/assets/logo-wordmark-course-fa.png?v=20261224-genius-5',
     /* Only the host sprite is preloaded here; stage and wordmark are swapped
        through CSS and `syncEditionLogos()` after their files have landed. */
     art: [
-      'courses/qajars/assets/logo-wordmark-course-fa.png?v=20261121-genius-1',
+      'courses/qajars/assets/logo-wordmark-course-fa.png?v=20261224-genius-5',
       'courses/qajars/assets/sprite-stephanie.png?v=20260917-qajar-1'
     ],
     /* Who teaches it and where. Rendered on the selection circle, on the title
@@ -258,8 +258,11 @@
     mirror('#screen-board .rail-fa .rail-list li', id, egos.concat(pick('board.rail.', 5)));
   }
 
+  var worn = false;
   function wear(id) {
     var mine = id === 'qajars';
+    if (!mine && !worn) return;
+    worn = mine;
     ['en', 'fa'].forEach(function (lang) {
       var from = mine ? COURSE[lang] : ORIG[lang];
       var bag = BAGS[lang];
@@ -760,8 +763,11 @@
     enqueue(BEAT[d.name]);
   });
 
+  document.addEventListener('editionleave', function (e) {
+    if (e.detail && e.detail.id === 'qajars') wear('');
+  });
   document.addEventListener('editionchange', function (e) {
-    wear(e.detail && e.detail.id);
+    if (e.detail && e.detail.id === 'qajars') wear('qajars');
   });
 
   if (window.peekEdition && window.peekEdition() === 'qajars') wear('qajars');
