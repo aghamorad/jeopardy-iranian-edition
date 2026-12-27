@@ -1,4 +1,3 @@
-import CryptoKit
 import SwiftUI
 import WebKit
 #if os(iOS)
@@ -13,21 +12,48 @@ import AppKit
 enum ShowSource {
     static let directory = "Web"
 
-    /// `Web/index.html` inside the app bundle.
+    /// The packaged resource does not move while the app runs; an incoming
+    /// bridge message need not find it again.
+    private static let bundledIndexURL = Bundle.main.url(
+        forResource: "index", withExtension: "html", subdirectory: directory
+    )
+
     static var indexURL: URL? {
-        if let url = Bundle.main.url(
-            forResource: "index", withExtension: "html", subdirectory: directory
-        ) {
-            return url
-        }
+        if let bundledIndexURL { return bundledIndexURL }
         // `swift run` during development: the executable lives inside the package,
         // so the build is a couple of levels up from this file.
+#if DEBUG
+        guard Bundle.main.bundleURL.pathExtension != "app" else { return nil }
         let besideSources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()   // App/
             .deletingLastPathComponent()   // package root
             .appendingPathComponent(directory)
             .appendingPathComponent("index.html")
         return FileManager.default.fileExists(atPath: besideSources.path) ? besideSources : nil
+#else
+        return nil
+#endif
+    }
+}
+
+// A native action belongs only to the exact bundled game document, never a
+// frame or a navigated web page. A different fragment is still the same file.
+enum ShowBridgePolicy {
+    static func localDocument(_ url: URL?, index: URL?) -> Bool {
+        guard let url, url.isFileURL, let index, index.isFileURL else { return false }
+        return url.standardizedFileURL.path == index.standardizedFileURL.path
+    }
+    static func accepts(_ message: WKScriptMessage) -> Bool {
+        message.frameInfo.isMainFrame &&
+            localDocument(message.frameInfo.request.url, index: ShowSource.indexURL) &&
+            localDocument(message.webView?.url, index: ShowSource.indexURL)
+    }
+    static func release(_ version: String) -> URL? {
+        guard version.range(of: #"^(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}$"#,
+                            options: .regularExpression) != nil,
+              version.unicodeScalars.allSatisfy({ (48...57).contains($0.value) || $0.value == 46 })
+        else { return nil }
+        return URL(string: "https://github.com/aghamorad/jeopardy-iranian-edition/releases/tag/v" + version)
     }
 }
 
@@ -49,7 +75,7 @@ final class ShowHaptics: NSObject, WKScriptMessageHandler {
         _ controller: WKUserContentController,
         didReceive message: WKScriptMessage
     ) {
-        guard let word = message.body as? String else { return }
+        guard ShowBridgePolicy.accepts(message), let word = message.body as? String else { return }
 
         #if os(iOS)
         switch word {
@@ -88,6 +114,7 @@ final class ShowLinks: NSObject, WKScriptMessageHandler {
         didReceive message: WKScriptMessage
     ) {
         guard
+            ShowBridgePolicy.accepts(message),
             let text = message.body as? String,
             let url = URL(string: text),
             let scheme = url.scheme?.lowercased(),
@@ -102,224 +129,37 @@ final class ShowLinks: NSObject, WKScriptMessageHandler {
     }
 }
 
-/// True 1-click in-app self-updater for Genius! Iranian Edition (75-Year-Old Rule).
-/// - macOS: downloads the universal zip inside the app, verifies SHA-256 when
-///   published, unpacks via `ditto`, strips quarantine, atomically swaps the
-///   running `.app` with rollback + Trash backup, and relaunches.
-/// - iOS: launches the 1-tap SideStore source URL (`sidestore.json`).
-final class ShowUpdater: NSObject, WKScriptMessageHandler {
+/// A system handoff, not an installer. The local game supplies a version,
+/// never a download URL or a file path; the existing installation is untouched.
+final class ShowUpdater: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let name = "updater"
     weak var webView: WKWebView?
-
-    private static let sideStoreURL = URL(
-        string: "sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Faghamorad%2Fjeopardy-iranian-edition%2Fmain%2Fsidestore.json"
-    )!
-
-    func userContentController(
-        _ controller: WKUserContentController,
-        didReceive message: WKScriptMessage
-    ) {
+    private static let sideStore = URL(string: "sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2Faghamorad%2Fjeopardy-iranian-edition%2Fmain%2Fsidestore.json")!
+    func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let local = ShowBridgePolicy.localDocument(action.request.url, index: ShowSource.indexURL)
+        decisionHandler(local || action.request.url?.absoluteString == "about:blank" ? .allow : .cancel)
+    }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard ShowBridgePolicy.accepts(message), let version = message.body as? String,
+              let release = ShowBridgePolicy.release(version) else { return }
         #if os(iOS)
-        DispatchQueue.main.async {
-            UIApplication.shared.open(Self.sideStoreURL)
-            self.notifyWeb(status: "updating", message: "Opening SideStore to update Genius! automatically…")
+        UIApplication.shared.open(Self.sideStore, options: [:]) { [weak self] accepted in
+            if !accepted {
+                UIApplication.shared.open(release, options: [:]) { ok in
+                    self?.notify(ok ? "Opened the official release page." : "Could not open SideStore or the release page.")
+                }
+            } else { self?.notify("Opened SideStore. Review the update there.") }
         }
         #else
-        guard let payload = message.body as? [String: Any],
-              let urlStr = payload["downloadUrl"] as? String,
-              let downloadURL = URL(string: urlStr),
-              let assetName = payload["assetName"] as? String else {
-            notifyWeb(status: "error", message: "No macOS update package was found for this release.")
-            return
-        }
-        let version = (payload["version"] as? String) ?? ""
-        let checksumsURL = (payload["checksumsUrl"] as? String).flatMap(URL.init(string:))
-
-        Task.detached(priority: .userInitiated) { [weak self] in
-            await self?.runMacUpdate(
-                version: version,
-                downloadURL: downloadURL,
-                assetName: assetName,
-                checksumsURL: checksumsURL
-            )
-        }
+        notify(NSWorkspace.shared.open(release) ? "Opened the official release page. Your app is unchanged." : "Could not open the release page.")
         #endif
     }
-
-    private func notifyWeb(status: String, message: String) {
-        guard let jsonData = try? JSONSerialization.data(withJSONObject: ["status": status, "message": message]),
-              let jsonStr = String(data: jsonData, encoding: .utf8) else { return }
-        DispatchQueue.main.async { [weak self] in
-            self?.webView?.evaluateJavaScript("window.__geniusUpdateStatus && window.__geniusUpdateStatus(\(jsonStr));", completionHandler: nil)
-        }
+    private func notify(_ message: String) {
+        guard let view = webView, ShowBridgePolicy.localDocument(view.url, index: ShowSource.indexURL) else { return }
+        view.callAsyncJavaScript("if(window.__geniusUpdateStatus) window.__geniusUpdateStatus({message:status});",
+                                 arguments: ["status": message], in: nil, in: .page){ _ in }
     }
-
-    #if os(macOS)
-    private static func isAllowedReleaseURL(_ url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "https",
-              let host = url.host?.lowercased() else { return false }
-        if host == "github.com" {
-            return url.path.hasPrefix("/aghamorad/jeopardy-iranian-edition/releases/")
-        }
-        return host == "objects.githubusercontent.com"
-            || host == "release-assets.githubusercontent.com"
-    }
-
-    private func runMacUpdate(version: String, downloadURL: URL, assetName: String, checksumsURL: URL?) async {
-        guard Self.isAllowedReleaseURL(downloadURL),
-              (checksumsURL == nil || Self.isAllowedReleaseURL(checksumsURL!)) else {
-            notifyWeb(status: "error", message: "Refused untrusted update URL.")
-            return
-        }
-        let targetApp = Bundle.main.bundleURL.standardizedFileURL
-        guard targetApp.pathExtension == "app" else {
-            notifyWeb(status: "error", message: "In-app replacement only runs from a packaged .app bundle.")
-            return
-        }
-        let parentDir = targetApp.deletingLastPathComponent()
-        guard FileManager.default.isWritableFile(atPath: parentDir.path) else {
-            notifyWeb(status: "error", message: "Move Genius Iranian Edition.app into Applications first to update automatically.")
-            return
-        }
-
-        let stageDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("Genius-Update-\(UUID().uuidString)", isDirectory: true)
-        do {
-            try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
-            let zipURL = stageDir.appendingPathComponent(assetName)
-            let extractDir = stageDir.appendingPathComponent("extracted", isDirectory: true)
-            try FileManager.default.createDirectory(at: extractDir, withIntermediateDirectories: true)
-
-            notifyWeb(status: "updating", message: "Downloading Genius! v\(version)…")
-            var req = URLRequest(url: downloadURL, timeoutInterval: 300)
-            req.setValue("Genius-macOS", forHTTPHeaderField: "User-Agent")
-            let (tmpZip, resp) = try await URLSession.shared.download(for: req)
-            guard let http = resp as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-                notifyWeb(status: "error", message: "Could not download the update right now.")
-                return
-            }
-            try FileManager.default.moveItem(at: tmpZip, to: zipURL)
-
-            if let checksumsURL {
-                notifyWeb(status: "updating", message: "Verifying download integrity (SHA-256)…")
-                guard let (sumData, sumResp) = try? await URLSession.shared.data(from: checksumsURL),
-                      let sumHTTP = sumResp as? HTTPURLResponse, (200..<300).contains(sumHTTP.statusCode),
-                      let sumText = String(data: sumData, encoding: .utf8),
-                      let expected = Self.parseExpectedSha256(sumText, assetName: assetName) else {
-                    try? FileManager.default.removeItem(at: stageDir)
-                    notifyWeb(status: "error", message: "Could not verify SHA-256 checksum; update was aborted safely.")
-                    return
-                }
-                let actual = try Self.sha256Hex(of: zipURL)
-                guard actual.lowercased() == expected.lowercased() else {
-                    try? FileManager.default.removeItem(at: stageDir)
-                    notifyWeb(status: "error", message: "Update failed SHA-256 verification and was discarded.")
-                    return
-                }
-            }
-
-            notifyWeb(status: "updating", message: "Unpacking Genius! v\(version)…")
-            let unzip = Process()
-            unzip.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-            unzip.arguments = ["-x", "-k", zipURL.path, extractDir.path]
-            try unzip.run()
-            unzip.waitUntilExit()
-
-            let entries = (try? FileManager.default.contentsOfDirectory(at: extractDir, includingPropertiesForKeys: nil)) ?? []
-            guard unzip.terminationStatus == 0,
-                  let newApp = entries.first(where: { $0.pathExtension == "app" }),
-                  FileManager.default.isExecutableFile(atPath: newApp.appendingPathComponent("Contents/MacOS/JeopardyApp").path) else {
-                notifyWeb(status: "error", message: "Downloaded archive did not contain a valid Genius app bundle.")
-                return
-            }
-
-            let xattr = Process()
-            xattr.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
-            xattr.arguments = ["-dr", "com.apple.quarantine", newApp.path]
-            try? xattr.run()
-            xattr.waitUntilExit()
-
-            let pid = ProcessInfo.processInfo.processIdentifier
-            let backupApp = parentDir.appendingPathComponent(".Genius-backup-\(UUID().uuidString).app")
-            let scriptURL = stageDir.appendingPathComponent("apply-update.sh")
-            let script = """
-            #!/bin/sh
-            PID=\(pid)
-            TARGET=\(Self.shellQuote(targetApp.path))
-            BACKUP=\(Self.shellQuote(backupApp.path))
-            NEWAPP=\(Self.shellQuote(newApp.path))
-            STAGE=\(Self.shellQuote(stageDir.path))
-            i=0
-            while kill -0 "$PID" 2>/dev/null && [ $i -lt 30 ]; do
-              sleep 0.3
-              i=$((i+1))
-            done
-            if [ -e "$TARGET" ]; then
-              mv "$TARGET" "$BACKUP" || exit 1
-            fi
-            if mv "$NEWAPP" "$TARGET"; then
-              if [ -e "$BACKUP" ]; then
-                mv "$BACKUP" "$HOME/.Trash/Genius-replaced-$(date +%s).app" 2>/dev/null || true
-              fi
-              open "$TARGET"
-            else
-              if [ -e "$BACKUP" ]; then mv "$BACKUP" "$TARGET"; fi
-            fi
-            rm -rf "$STAGE"
-            """
-            try script.write(to: scriptURL, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
-
-            notifyWeb(status: "restarting", message: "Installing Genius! v\(version) and reopening…")
-            let launcher = Process()
-            launcher.executableURL = URL(fileURLWithPath: "/bin/sh")
-            launcher.arguments = [scriptURL.path]
-            launcher.standardInput = FileHandle.nullDevice
-            launcher.standardOutput = FileHandle.nullDevice
-            launcher.standardError = FileHandle.nullDevice
-            try launcher.run()
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                NSApp.terminate(nil)
-            }
-        } catch {
-            try? FileManager.default.removeItem(at: stageDir)
-            notifyWeb(status: "error", message: "Update failed: \(error.localizedDescription)")
-        }
-    }
-
-    private static func parseExpectedSha256(_ text: String, assetName: String) -> String? {
-        for raw in text.replacingOccurrences(of: "\r\n", with: "\n").split(separator: "\n") {
-            let parts = raw.split(whereSeparator: { $0 == " " || $0 == "\t" })
-            guard parts.count >= 2 else { continue }
-            let hash = String(parts[0]).lowercased()
-            let file = String(parts.last!).trimmingCharacters(in: CharacterSet(charactersIn: "*"))
-            let base = URL(fileURLWithPath: file).lastPathComponent
-            if (file.caseInsensitiveCompare(assetName) == .orderedSame || base.caseInsensitiveCompare(assetName) == .orderedSame),
-               hash.count == 64 {
-                return hash
-            }
-        }
-        return nil
-    }
-
-    private static func sha256Hex(of url: URL) throws -> String {
-        let handle = try FileHandle(forReadingFrom: url)
-        defer { try? handle.close() }
-        var hasher = SHA256()
-        while autoreleasepool(invoking: {
-            let chunk = handle.readData(ofLength: 1024 * 1024)
-            if chunk.isEmpty { return false }
-            hasher.update(data: chunk)
-            return true
-        }) {}
-        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
-    }
-
-    private static func shellQuote(_ path: String) -> String {
-        "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'"
-    }
-    #endif
 }
 
 /// A game show is not a web page. The theme and the host's line start on their own,
@@ -327,7 +167,7 @@ final class ShowUpdater: NSObject, WKScriptMessageHandler {
 /// asks anybody for.
 private func showConfiguration(updater: ShowUpdater) -> WKWebViewConfiguration {
     let configuration = WKWebViewConfiguration()
-    configuration.mediaTypesRequiringUserActionForPlayback = []
+    configuration.mediaTypesRequiringUserActionForPlayback = .all
     configuration.userContentController.add(ShowHaptics(), name: ShowHaptics.name)
     configuration.userContentController.add(ShowLinks(), name: ShowLinks.name)
     configuration.userContentController.add(updater, name: ShowUpdater.name)
@@ -372,9 +212,15 @@ private func loadShow(into view: WKWebView) {
 
 #if os(macOS)
 struct ShowWebView: NSViewRepresentable {
+    // A caller can isolate its website data without changing how the stage is built.
+    var websiteDataStore: WKWebsiteDataStore? = nil
+
     func makeNSView(context: Context) -> WKWebView {
         let updater = ShowUpdater()
-        let view = WKWebView(frame: .zero, configuration: showConfiguration(updater: updater))
+        let configuration = showConfiguration(updater: updater)
+        if let websiteDataStore { configuration.websiteDataStore = websiteDataStore }
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = updater
         updater.webView = view
         dressStage(view)
         loadShow(into: view)
@@ -382,12 +228,23 @@ struct ShowWebView: NSViewRepresentable {
     }
 
     func updateNSView(_ view: WKWebView, context: Context) {}
+
+    static func dismantleNSView(_ view: WKWebView, coordinator: ()) {
+        // WebKit can outlive its NSView. Release just the handlers this wrapper
+        // registered when SwiftUI actually discards the stage, not on minimize.
+        let controller = view.configuration.userContentController
+        for name in [ShowHaptics.name, ShowLinks.name, ShowUpdater.name] {
+            controller.removeScriptMessageHandler(forName: name)
+        }
+        view.navigationDelegate = nil
+    }
 }
 #else
 struct ShowWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let updater = ShowUpdater()
         let view = WKWebView(frame: .zero, configuration: showConfiguration(updater: updater))
+        view.navigationDelegate = updater
         updater.webView = view
         dressStage(view)
         loadShow(into: view)

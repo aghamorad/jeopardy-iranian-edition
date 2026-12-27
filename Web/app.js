@@ -261,15 +261,6 @@ function shuffle(arr) {
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-function groupBy(arr, key) {
-  var out = {};
-  arr.forEach(function (item) {
-    var k = key(item);
-    (out[k] || (out[k] = [])).push(item);
-  });
-  return out;
-}
-
 /* Parentheses used to leak the answer. The archive quite reasonably writes a
    canonical name as "National Iranian Oil Company (NIOC)", but distractors
    usually have no gloss. Shuffling the four positions did nothing to hide that
@@ -429,558 +420,14 @@ function shufflingOptions(clue) {
 
 // ── Audio ──────────────────────────────────────────────────
 
+// Silent preview: no audio assets, network fallback, synthesizer or audio graph.
 var Sound = (function () {
-  var enabled = true;
-  var musicName = null;
-  var musicEl = null;
-
-  /* The page is out of sight — a phone minimized, a shell's window covered —
-     and the show is held rather than ended. Separate from `enabled`, which is
-     the player's own switch and has a button drawn from it: the room is not
-     told the show was muted, because it was not. */
-  var away = false;
-
-  /* The one voice on the floor. Only one line is ever worth hearing, so a new
-     cue cuts the old one off through its own `finish` — that restores the music
-     the old line had ducked before the new one reads the slot, which is what
-     keeps the betting house from going quiet after a fast pair of verdicts. */
-  var voiceEl = null;
-
-  /* Her clips are a switch of their own, separate from the show's sound: a
-     room that wants the stings and the theme and not a woman swearing at it.
-     Muted, a cue costs no clip, no duck and no floor — but it is still
-     announced, because the figure on the stage is drawn from the cue and a
-     silent host is still a host. */
-  var voiceEnabled = true;
-
-  /* Bumped by every cue, so the exit timer a muted cue leaves behind can tell
-     whether something newer has taken the floor in the meantime. */
-  var voiceGen = 0;
-
-  /* Her reaction is scheduled rather than fired, so that the sting underneath
-     gets a beat to itself. One timer for the whole show — a verdict that
-     arrives while the last one is still waiting is the same timer, retimed. */
-  var hostTimer = null;
-
-  /* An edition may ship its own soundtrack for a slot the engine knows by name.
-     The substitution is made here, where the file is chosen, and not at the call
-     sites: every caller above goes on asking for the slot it always asked for,
-     so the name guard in `music`, the duck-and-restore under a voice, and the
-     sfx path all keep comparing slots and never files.
-
-     The front door and the boot screen before it are the two that belong to no
-     show — the door is the screen that picks one, and boot runs before the door is
-     even open — so nothing heard on either may be re-voiced by the edition that
-     happens to be current. That matters because a course remembers itself: a
-     student who last played the course boots on the door with the course in
-     `localStorage` and the course's own `course.js` already publishing its
-     mapping, and the door would open on the course's theme. It plays MAIN's,
-     which is the theme of the show it is about to walk into. */
-  function fileFor(name) {
-    if (S.screen === 'front' || S.screen === 'boot') return name;
-    return (window.EDITION_SOUND || {})[name] || name;
-  }
-
-  /* A substitution may carry a path: a course keeps its pack with the course, in
-     `courses/<id>/assets/audio/`, rather than in the engine's own audio dir. A
-     bare name still resolves there, so MAIN's cues are untouched. */
-  var CACHE_V = '20260915-globe-22';
-
-  /* One cue can be re-cut without re-cutting the rest. `CACHE_V` is shared by
-     every URL built below, so moving it to publish a single replaced file would
-     re-fetch the entire soundtrack for everyone who has already played — six
-     megabytes of host lines that did not change — and over the connection this
-     show is mostly played on, that is not free. A cue named here carries a tag
-     of its own; everything else follows the shared one. The buzz is the first:
-     it was replaced on 2026-09-16 and the old one is gone, so anyone who has
-     already heard it must not be answered from the cache. The tag moved again
-     the same day when the cut came down 8 dB: the first replacement was the
-     right file at the wrong level, and a tag that never moves would leave that
-     level in every browser that had already fetched it. It moved once more on
-     2026-09-18, when the cue itself was replaced by a shorter one. */
-  var CUE_V = {
-    buzz: '20260918-buzz-3',
-    /* The professor's welcome was re-timed from 1.0x to 0.9x — 15.3s to 17.0s —
-       because the clone read the line at about 145 words a minute and it landed
-       as hurried. Keyed by the clip's own name rather than the cue, because
-       `voice` applies `HOST_CUE_MAP` before this is read: the course's
-       substitution is what arrives here, so only the course's file is refetched
-       and the main edition's welcome keeps the shared tag. */
-    eskandar_01_professor_welcome: '20260916-welcome-0-9x',
-    /* The Qajar welcome was re-cut on 2026-09-18: the caption dropped its
-       opening "Eight weeks," in the Qajar copy pass, so the clip was re-recorded
-       to match rather than the caption reverted. Same filename, new audio — any
-       browser that has already played the course holds the old reading. */
-    stephanie_qajars_welcome: '20260918-qajar-welcome'
-  };
-
-  /* The version is not decoration and it is not only for scripts. Audio is cached
-     by URL like everything else, and the WebView shells hold that cache across
-     launches — so a cue that is re-recorded or re-timed reaches nobody who has
-     already heard the old one, which is exactly what happened to a set of host
-     lines that were re-timed after the first people had played. Every other asset
-     on the front door carries a `?v=`, and the only reason audio did not was that
-     nothing had changed yet. It has now.
-     The value has to move with the tag in `index.html`; there is no build step
-     that could keep the two in step for us. */
-  function url(name, ext) {
-    var f = fileFor(name);
-    var p = f.indexOf('/') >= 0 ? f + ext : 'assets/audio/' + f + ext;
-    return p + '?v=' + (CUE_V[name] || CACHE_V);
-  }
-
-  /* Remembers which extension each cue turned out to have, so the guessing
-     costs one failed request per cue and not one per play. */
-  var resolved = {};
-
-  /* Cues are dropped in by hand and arrive in whatever format they were made
-     in — .m4a from this machine, .mp3 from anywhere else. A cue gets one
-     retry on the other extension before it counts as absent, so replacing a
-     line never needs a code change. */
-  function makeEl(name, volume, loop) {
-    var a = document.createElement('audio');
-    a.preload = 'auto';
-    a.loop = !!loop;
-    /* The cue's own level, kept beside the level that actually goes to the
-       element: `setVolume` walks the live floor and needs to know what each
-       element was asking for before the master is applied to it. */
-    a._base = volume;
-    a.volume = volume * master;
-    /* Which file this element was cut for, remembered so `refresh` can tell a
-       mapping that moved from one that did not. */
-    a._file = fileFor(name);
-    a._exts = resolved[name] ? [resolved[name]] : ['.m4a', '.mp3'];
-    a._ext = 0;
-    a.src = url(name, a._exts[0]);
-
-    a.addEventListener('error', function () {
-      /* A released element has no source on purpose — that is not a cue that
-         failed to load, and it must not be sent looking for its other format. */
-      if (a._released) return;
-      if (a._ext + 1 < a._exts.length) {
-        a._ext++;
-        a._retrying = true;
-        a.src = url(name, a._exts[a._ext]);
-        a.load();
-        a.play().catch(function () {});
-        return;
-      }
-      /* Both extensions are missing. Clear the flag so callers see a real
-         failure rather than a retry that is still in flight. */
-      a._retrying = false;
-    });
-
-    a.addEventListener('loadeddata', function () {
-      resolved[name] = a._exts[a._ext];
-      a._retrying = false;
-    });
-
-    return a;
-  }
-
-  /* A one-shot gives its decoder back the moment it finishes. iOS WebKit caps
-     how many media elements may be live at once, and a show that leaks one per
-     buzzer, sting and select-click runs out of room to play the next one —
-     which arrives as silence rather than as an error. */
-  function release(a) {
-    a.addEventListener('ended', function () {
-      a._released = true;
-      a.pause();
-      a.removeAttribute('src');
-      a.load();
-    });
-  }
-
-  /* iOS WebKit ignores the volume property: the setter is a no-op and the
-     getter always answers 1. Every fade in this file walks a level toward a
-     target, so on a phone they all ran without ever arriving — the old cue
-     never reached zero, never paused, and each screen change stacked another
-     loop on top of the last until the entire show was playing at once. Probe
-     the property once and stop trusting it anywhere it does real work. */
-  var volumeWorks = (function () {
-    var probe = document.createElement('audio');
-    try { probe.volume = 0.5; } catch (e) { return false; }
-    return Math.abs(probe.volume - 0.5) < 0.01;
-  })();
-
-  var MUSIC_LEVEL = 0.34;
-
-  /* The player's level for the whole show, and the one number every cue passes
-     through on its way to an element. Remembered across launches, which nothing
-     else about sound in this file is: a mute you have to re-make is a switch,
-     but a volume you have to re-set every time you open the show is a chore.
-     Clamped on the way in — the value is read back from storage, and storage is
-     a file a stale build or a curious player can edit. */
-  var master = (function () {
-    var stored;
-    try { stored = parseFloat(localStorage.getItem('jpd-volume')); } catch (e) { stored = NaN; }
-    return isFinite(stored) ? Math.max(0, Math.min(1, stored)) : 1;
-  })();
-
-  /* Set the show's level. The elements on the floor are moved with it — the
-     bed and her line are the two that are still sounding when a hand is on the
-     slider; a sting is a fraction of a second and will be over before anyone
-     has let go — and everything cued afterwards reads the new master in
-     `makeEl`. On a platform that ignores the volume property this is a no-op
-     twice over: the assignments do nothing, and the slider that calls it is
-     never drawn. */
-  function setVolume(level) {
-    master = Math.max(0, Math.min(1, level));
-    try { localStorage.setItem('jpd-volume', String(master)); } catch (e) { /* no storage */ }
-    if (voiceEl) voiceEl.volume = (voiceEl._base == null ? 1 : voiceEl._base) * master;
-    if (musicEl && !musicEl.paused) musicEl.volume = MUSIC_LEVEL * master;
-  }
-
-  /* The old bed stops here, and it stops by being paused — the fade is the
-     courtesy on the way, never the thing that does the stopping. */
-  function stopMusic(dying) {
-    if (!volumeWorks) { dying.pause(); return; }
-    var ticks = 0;
-    var fade = setInterval(function () {
-      dying.volume = Math.max(0, dying.volume - 0.06);
-      /* The last tick is a deadline as much as a level, so a cue that cannot be
-         faded is paused anyway rather than left running under the next one. */
-      if (dying.volume <= 0.001 || ++ticks >= 12) {
-        clearInterval(fade);
-        dying.pause();
-      }
-    }, 40);
-  }
-
-  /* Music is a single slot — a new cue replaces the old one rather than
-     stacking on it. Returns `true` when the cue is already on the air,
-     the play promise when this call started it, and `false` when the show is
-     muted — the cold open reads the difference, because an opening that was
-     never heard has to stay armed for the next gesture. */
-  function music(name) {
-    /* The name guard is what stops a cue restarting on every screen change, but
-       it must not outlive the audio itself — an element a duck left paused, or
-       one whose first play the browser refused, still counts as "already
-       playing" unless we look at it. */
-    if (musicName === name && musicEl && !musicEl.paused) return true;
-    musicName = name;
-    if (musicEl) stopMusic(musicEl);
-    musicEl = null;
-    /* The slot is named either way. A page that is away takes the name and
-       starts nothing, which is what `resume` needs to find. */
-    if (!enabled || away || !name) return false;
-    /* On a platform with no usable volume the bed simply plays at its own
-       level; there is no fade to make, and the level below is the intent. */
-    var a = makeEl(name, volumeWorks ? 0 : MUSIC_LEVEL, true);
-    musicEl = a;
-    var play = a.play();
-    /* A refused play — the autoplay policy, on a page nobody has touched yet —
-       must not leave the slot claimed, or the name guard at the top of this
-       function swallows every later attempt and the show runs silent. */
-    if (play && play.catch) play.catch(function () {
-      if (musicEl === a) { musicEl = null; musicName = null; }
-    });
-    if (volumeWorks) {
-      var rise = setInterval(function () {
-        if (musicEl !== a) { clearInterval(rise); return; }
-        /* Read per tick rather than captured: a hand on the volume slider while
-           a bed is coming up moves the target under the fade, and the fade
-           follows it instead of climbing past it. */
-        var target = MUSIC_LEVEL * master;
-        a.volume = Math.min(target, a.volume + 0.04);
-        if (a.volume >= target) clearInterval(rise);
-      }, 50);
-    }
-    return play;
-  }
-
-  /* Re-issues the bed that is on the air. A cue's file is only read when the cue
-     is asked for, so a bed already playing belongs to the soundtrack that was
-     current when it started — an edition that changes its own mapping has to
-     say so, or the show it just left keeps playing under the new one. Nothing
-     happens when the floor is empty or a voice holds it: a ducked bed is put
-     back by the voice's own `finish`, which reads the mapping fresh. */
-  function refresh() {
-    if (!musicName) return;
-    /* Nothing to do when the slot still resolves to the file that is already
-       playing. Nothing has moved — `music`'s name guard compares slots, and a bed
-       is not re-cut for a slot that answers with the same file; a track that is
-       already correct must not be heard restarting from the top. */
-    if (musicEl && !musicEl.paused && musicEl._file === fileFor(musicName)) return;
-    var name = musicName;
-    musicName = null;
-    music(name);
-  }
-
-  /* A show that has been put away comes back with its audio still down. iOS
-     suspends every media element when the WebView loses the foreground, and
-     nothing in this file ever asks for one again — the slot is still named, so
-     re-issuing it is the whole repair, and a return that lands on a screen whose
-     bed happens to be re-cued anyway is the only reason the theme was ever heard
-     again at all. That is the "sometimes gone, sometimes there": it came back
-     when some screen change asked for a bed and the name guard let a paused
-     element through, and stayed silent when none did.
-
-     Only a bed that is actually down is re-issued. Coming back to a page that
-     never stopped must not restart the track from the top, and a floor held by a
-     voice is left alone: `musicName` is null while she talks, and her own guard
-     timer restores the bed she ducked when it expires. */
-  function resume() {
-    var held = away;
-    away = false;
-    if (!enabled || !musicName) return;
-    /* A bed that was only set down — paused by `suspend`, on a page that went
-       out of sight — carries on from where it stopped. Making it again, which
-       is what the rest of this function does, would start a theme the player
-       has already heard the top of. This is the one case the page itself
-       created; the ones below belong to the platform. */
-    if (held && musicEl && musicEl._away) {
-      musicEl._away = false;
-      if (musicEl.paused) musicEl.play().catch(function () {});
-      return;
-    }
-    if (musicEl && !musicEl.paused) return;
-    var name = musicName;
-    musicName = null;
-    music(name);
-  }
-
-  /* Put the show down. The page going out of sight is the one transition no
-     screen change announces, and every shell and browser has a way of handing
-     it to us; behind a covered window a WebView goes on running the engine,
-     and Android goes on playing a media element there, so nothing else is
-     going to stop this one. Without it a phone in a pocket plays the theme to
-     a room that has left. `resume` above is the other half.
-
-     What is set down is not the same as what is thrown away. The bed is paused
-     and its slot kept, so the way back can start it again. Her line is ended
-     rather than paused: `finish` is the only door that puts back the bed it
-     ducked, and a line heard in a pocket is worth nothing on the way back.
-     The verdict waiting on its beat goes with them — that is a timer, and it
-     would otherwise fire behind a covered window and start a line nobody is
-     there to hear.
-
-     Nothing new is started while `away` holds. A screen the game reached under
-     its own steam still names its bed, and a voice cue still announces itself
-     and still runs its `then`, but neither reaches the air; the name is what
-     `resume` plays, so the show comes back to whatever it had arrived at. */
-  function suspend() {
-    if (away) return;
-    away = true;
-    clearTimeout(hostTimer);
-    hostTimer = null;
-    if (voiceEl && voiceEl._finish) voiceEl._finish();
-    if (musicEl && !musicEl.paused) {
-      musicEl._away = true;
-      musicEl.pause();
-    }
-  }
-
-  function sfx(name, volume) {
-    /* A sting fired by a timer behind a covered window is a shot into an empty
-       room, and there is nothing on the way back that could pick it up. */
-    if (!enabled || away || !name) return;
-    var a = makeEl(name, volume == null ? 0.7 : volume, false);
-    release(a);
-    a.play().catch(function () {});
-  }
-
-  /* Tells anyone listening which cue holds the floor, and `null` when the floor
-     goes empty. An edition draws the speaker and their words from this; the
-     engine itself has no listener and the dispatch costs nothing. */
-  function tellCue(name) {
-    document.dispatchEvent(new CustomEvent('hostcue', { detail: { name: name } }));
-  }
-
-  /* A one-shot cue that takes the floor: the music drops out while it plays
-     and comes back when it is done. Used for the host's lines and for the
-     opening challenge, which run anywhere from three seconds to fifteen.
-     `opts.over` keeps the bed running underneath instead — the splash
-     underscore is written to sit under her line, so it must not be the thing
-     that gets ducked out of the way. */
-  function voice(name, volume, then, opts) {
-    if (!enabled || !name) return;
-    /* An edition may have recorded its own voice for a cue the engine calls by
-       name. The map is a straight substitution and is applied before anything
-       below reads `name`, so the announcement carries the file that actually
-       plays rather than the one that was asked for. */
-    name = (window.HOST_CUE_MAP || {})[name] || name;
-
-    var gen = ++voiceGen;
-    /* A host the player has silenced and a host nobody is there to hear say the
-       same thing, so a page that is away takes this door too. */
-    if (!voiceEnabled || away) {
-      /* Muted. The cue is announced anyway, for the same reason it is announced
-         on the way to a clip: the figure on the floor is drawn from it. What is
-         skipped is the audio, and with it the duck — there is no line to make
-         room for. The floor is then given a fixed beat rather than a duration,
-         since there is no clip length to read, and `then` runs at once: a
-         caller waiting on a line that will never play must not be left waiting
-         (the course advances its scene on that callback). The generation guard
-         keeps this exit from clearing a cue that has since taken over. */
-      tellCue(name);
-      setTimeout(function () { if (voiceGen === gen) tellCue(null); }, HOST_SILENT_MS);
-      if (then) then();
-      return;
-    }
-
-    /* Whoever is talking gives up the floor first. `finish` puts back the music
-       it ducked, so doing this before reading `musicName` below means the new
-       line ducks the right bed instead of inheriting a hole. */
-    if (voiceEl && voiceEl._finish) voiceEl._finish();
-    /* Announced after the preempt and before the new clip claims the slot, so a
-       listener clears the old line and sets the new one in that order rather
-       than being told to clear something that is already gone. */
-    tellCue(name);
-    var over = !!(opts && opts.over);
-    var a = makeEl(name, volume == null ? 0.85 : volume, false);
-    voiceEl = a;
-    var ducked = over ? null : musicName;
-    var done = false;
-    var guard = null;
-    if (ducked) music(null);
-
-    function finish() {
-      if (done) return;
-      done = true;
-      if (voiceEl === a) voiceEl = null;
-      clearTimeout(guard);
-      a.pause();
-      /* The slot is empty again, so whoever is drawing the line goes away with
-         it. `done` above already guards this against a double fire. */
-      tellCue(null);
-      /* Only restore the cue it interrupted — if the game moved on to a new
-         one while it was playing, that cue wins. Failing that, fall back to the
-         theme: the show always has a bed, so a cue that ends with the slot
-         empty hands the lobby its music back instead of leaving silence.
-         A voice that ran `over` the bed never touched the slot, so it leaves it
-         exactly as it found it — `then` decides what happens next. */
-      if (enabled && !over && musicName === null) music(ducked || 'menu_theme');
-      if (then) then();
-    }
-    a._finish = finish;
-
-    a.addEventListener('ended', finish);
-    /* A missing .m4a is the normal case for a hand-dropped .mp3 — let the
-       retry finish before treating the cue as absent. */
-    a.addEventListener('error', function () { if (!a._retrying) finish(); });
-    /* The safety net is sized to the cue once its length is known, so a long
-       one is never cut off and a short one never holds the music hostage. */
-    a.addEventListener('loadedmetadata', function () {
-      if (isFinite(a.duration) && a.duration > 0) {
-        clearTimeout(guard);
-        guard = setTimeout(finish, a.duration * 1000 + 2500);
-      }
-    });
-    guard = setTimeout(finish, 20000);
-    /* A play() the browser blocks never fires `ended`, which would otherwise
-       leave the music muted for the rest of the match. The catch has to ignore
-       the abort that the .m4a miss throws on its way to the .mp3 retry —
-       otherwise the retry is cancelled a microtask after it starts and the cue
-       never sounds. */
-    a.play().catch(function () { if (!a._retrying) finish(); });
-  }
-
-  /* Draw from a shuffled bag rather than picking at random, so she does not say
-     the same thing twice in front of the same room. The bag empties completely
-     before it is refilled — and the last line out of a bag is the first thing
-     shuffled into the next one, so the seam is not a repeat either. */
-  var hostBag = { right: [], wrong: [] };
-  /* Which pool each bag was filled from, so a pool that changes under a half-
-     emptied bag is noticed rather than finishing out the old one. */
-  var hostBagOf = { right: null, wrong: null };
-
-  /* The pool behind a kind. An edition may have recorded its own host and
-     publishes whole pools under `HOST_VOICE`, keyed the same way; those win
-     outright, because the course edition replaces the show's host with a
-     professor and a half-merge would leave the room talking in two voices.
-
-     Read per draw rather than merged once at boot. The same build ships both
-     editions, so the answer has to follow whichever one is on screen, and an
-     edition picked up or put down mid-session changes it — a boot-time merge
-     into `HOST_LINES` would hand the professor the show's room permanently.
-     Absent the global this is the engine's own table, which is the whole of
-     what the public build sees. */
-  function hostPool(kind) {
-    var voiced = window.HOST_VOICE;
-    if (voiced && voiced[kind] && voiced[kind].length) return voiced[kind];
-    return HOST_LINES[kind];
-  }
-
-  function drawHostLine(kind) {
-    var pool = hostPool(kind);
-    if (!pool || !pool.length) return null;
-    if (hostBagOf[kind] !== pool) {
-      hostBagOf[kind] = pool;
-      hostBag[kind] = [];
-    }
-    if (!hostBag[kind].length) {
-      var bag = pool.slice();
-      for (var i = bag.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var swap = bag[i]; bag[i] = bag[j]; bag[j] = swap;
-      }
-      hostBag[kind] = bag;
-    }
-    return hostBag[kind].pop();
-  }
-
-  /* Her verdict line. The sting fires first and she lands on top of it, so this
-     waits a beat instead of talking over the sound that just told the room the
-     answer was wrong. */
-  function hostLine(kind) {
-    clearTimeout(hostTimer);
-    if (!enabled) return;
-    var name = drawHostLine(kind);
-    if (!name && HOST_FALLBACK[kind]) name = drawHostLine(HOST_FALLBACK[kind]);
-    if (!name) return;
-    hostTimer = setTimeout(function () {
-      hostTimer = null;
-      voice(name, 0.85);
-    }, HOST_LINE_DELAY_MS);
-  }
-
-  /* Stop the room talking, now. Used when the game moves on — a click landing
-     inside the delay above would otherwise cut silence and then let the clip
-     start over the next clue. Goes through `finish` rather than `pause`,
-     because only `finish` fires `ended`'s work and puts the ducked music back. */
-  function cut() {
-    clearTimeout(hostTimer);
-    hostTimer = null;
-    if (voiceEl && voiceEl._finish) voiceEl._finish();
-  }
-
-  /* Silences her without touching the rest of the show. Muting mid-sentence
-     ends the line through `finish` for the same reason muting the whole show
-     does: the clip would otherwise play on unheard and hold the floor, and
-     whoever was waiting on it — the cold open, a course scene — would never be
-     told it was over. With the audio gone the cue's null takes her off the
-     floor too, which is the right shape: a muted host has nothing to caption. */
-  function setVoiceEnabled(on) {
-    if (voiceEnabled === on) return;
-    voiceEnabled = on;
-    if (!on) cut();
-  }
-
-  function setEnabled(on) {
-    enabled = on;
-    if (!on) {
-      if (musicEl) { musicEl.pause(); musicEl = null; }
-      musicName = null;
-      /* Muting mid-sentence has to end her line the same way it ends the music,
-         or the cue would carry on unheard and hold the floor. */
-      cut();
-    }
-  }
-
-  return {
-    music: music, sfx: sfx, voice: voice, hostLine: hostLine, cut: cut,
-    refresh: refresh, resume: resume, suspend: suspend,
-    setEnabled: setEnabled, isEnabled: function () { return enabled; },
-    setVoiceEnabled: setVoiceEnabled,
-    setVolume: setVolume, volume: function () { return master; },
-    canSetVolume: function () { return volumeWorks; }
-  };
+  var off = function () { return false; };
+  return {music:off, sfx:off, hostLine:off, cut:off, refresh:off, resume:off,
+    suspend:off, setEnabled:off, isEnabled:off, setVoiceEnabled:off,
+    setVolume:off, volume:function(){return 0;}, canSetVolume:off,
+    voice:function(name, level, next){ if(typeof next === 'function') next(); return false; }};
 })();
-
-/* The one handle the engine hands out. An edition needs it to play a line of
-   its own — a beat the scoreboard announces rather than a cue the show calls
-   for — and `voice` is on the object above. Nothing in this file reads it. */
 window.Sound = Sound;
 
 /* Announces a moment the engine knows about but has no line for. The edition
@@ -1182,7 +629,7 @@ var S = {
   round: 'single',
   roundsDone: [],
   board: [],
-  usedCategories: {},
+  usedCategories: Object.create(null),
   clue: null,
   clueCtx: null,
   mode: 'board',       // board | dd | final — decides who may answer
@@ -1212,7 +659,7 @@ var S = {
      like the show's own sound switch beside them on that panel: nothing here is
      a preference the show remembers. */
   sprites: true,
-  voice: true,
+  voice: false,
   finalQueue: [],
   finalAnswers: [],
   finalTimer: null,
@@ -1234,6 +681,48 @@ var S = {
 
 /* Seconds a contestant gets to answer the Final clue, per the engine. */
 var FINAL_SECONDS = 30;
+
+// A stack of actual doors, not a document-order guess. Settings can open
+// Updates; a controller, keyboard, touch and Android Back must all see the same
+// top card. Temporarily hide the previous card and keep the game out of the
+// accessibility tree. Restore the exact opener (including Safari touch clicks,
+// which need not give a button DOM focus), without scrolling past a long title.
+var panelStack = [];
+var panelBackground = [];
+function presentPanel(panel, opener) {
+  if (!panel || panelStack.some(function (entry) { return entry.panel === panel; })) return;
+  var previous = panelStack[panelStack.length - 1];
+  if (!previous) {
+    panelBackground = Array.prototype.filter.call(el('app').children, function (n) {
+      return !n.classList.contains('overlay') && !n.hasAttribute('inert');
+    });
+    panelBackground.forEach(function (n) { n.setAttribute('inert', ''); });
+  } else previous.panel.hidden = true;
+  panelStack.push({ panel: panel, opener: opener || document.activeElement });
+  panel.hidden = false;
+  var initial = panel.id === 'match-menu' ? panel.querySelector('[data-menu="resume"]')
+    : el(panel.getAttribute('aria-labelledby'));
+  var card = panel.querySelector('.overlay-card');
+  if (card) card.scrollTop = 0;
+  if (initial) initial.focus({ preventScroll: true });
+}
+
+function dismissPanel(panel) {
+  var entry = panelStack[panelStack.length - 1];
+  if (!entry || entry.panel !== panel) return;
+  panel.hidden = true;
+  panelStack.pop();
+  var previous = panelStack[panelStack.length - 1];
+  if (previous) previous.panel.hidden = false;
+  else {
+    panelBackground.forEach(function (n) { n.removeAttribute('inert'); });
+    panelBackground = [];
+  }
+  var opener = entry.opener;
+  if (opener && opener.isConnected && opener !== document.body &&
+      !opener.closest('[hidden], [inert]') && getComputedStyle(opener).visibility === 'visible')
+    opener.focus({ preventScroll: true });
+}
 
 // ── Screen plumbing ────────────────────────────────────────
 
@@ -1383,7 +872,7 @@ function initLobby() {
       if (!btn) return;
       var on = btn.dataset.sound === 'on';
       Sound.setEnabled(on);
-      setSoundSegments(on);
+      setSoundSegments(Sound.isEnabled());
       if (on) { Sound.music('menu_theme'); Sound.sfx('select'); }
     });
   });
@@ -1392,7 +881,7 @@ function initLobby() {
      they go through rather than a bare `paintStage`: the value has to reach the
      layer that draws her and the module that plays her as well as the chips, and
      painting alone would leave the show obeying the old one. */
-  ['sprites', 'voice'].forEach(function (key) {
+  ['sprites'].forEach(function (key) {
     var host = el('settings-' + key);
     if (!host) return;
     host.addEventListener('click', function (ev) {
@@ -2010,7 +1499,7 @@ function initLobby() {
   });
 
   el('open-settings').addEventListener('click', openSettings);
-  el('open-howto').addEventListener('click', function () { Sound.sfx('select'); el('howto-panel').hidden = false; });
+  el('open-howto').addEventListener('click', function () { Sound.sfx('select'); presentPanel(el('howto-panel'), this); });
 
   /* The chooser. Its rows are built from the registry, so a build carrying one
      edition gets one row and a build carrying five gets five, with nothing here
@@ -2047,7 +1536,7 @@ function initLobby() {
       row.addEventListener('click', function () {
         Sound.sfx('select');
         window.setEdition(ed.id);
-        editionsPanel.hidden = true;
+        dismissPanel(editionsPanel);
       });
       body.appendChild(row);
     });
@@ -2056,12 +1545,12 @@ function initLobby() {
   el('open-editions').addEventListener('click', function () {
     Sound.sfx('select');
     buildEditions();
-    editionsPanel.hidden = false;
+    presentPanel(editionsPanel, this);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (btn) {
     btn.addEventListener('click', function () {
       var panel = el(btn.dataset.close);
-      if (panel) panel.hidden = true;
+      if (panel) dismissPanel(panel);
       Sound.sfx('select');
     });
   });
@@ -2174,7 +1663,7 @@ function initLobby() {
   el('open-reading').addEventListener('click', function () {
     Sound.sfx('select');
     buildReading();
-    readingPanel.hidden = false;
+    presentPanel(readingPanel, this);
   });
 
   el('start-game').addEventListener('click', startMatch);
@@ -2211,8 +1700,8 @@ function initLobby() {
      silently; `arm()` already owns that job below and fires on the first real
      gesture, which is also the retry path when a play is refused. */
   (function deepLink() {
-    var m = /[?&]ed=([A-Za-z0-9_-]{1,32})/.exec(location.search || '');
-    if (!m || m[1] !== window.getEdition()) return;
+    var linked = window.getLinkedEdition();
+    if (!linked || linked !== window.getEdition()) return;
     /* Not yet, while the boot pass is still running. This is the one caller that
        lifts a screen during boot, and the artwork it would be lifting it over is
        the artwork being fetched at that moment. The pass is told where to hand
@@ -2225,15 +1714,25 @@ function initLobby() {
 // ── Board construction ─────────────────────────────────────
 
 function buildBoard(round) {
-  var pool = CLUES.filter(function (c) { return c.round === round; });
   var bank = round === 'single' ? SINGLE_BANK : DOUBLE_BANK;
   var values = round === 'single' ? SINGLE_VALUES : DOUBLE_VALUES;
-  var byCat = groupBy(pool, function (c) { return c.category; });
-
-  var available = Object.keys(byCat).filter(function (name) {
-    return !S.usedCategories[name] && bank.every(function (v) {
-      return byCat[name].some(function (c) { return c.value === v; });
-    });
+  /* First discover complete ladders, without keeping every clue in temporary
+     category arrays. Keep Object.keys ordering (including numeric labels) so
+     an unchanged bank and random stream still produce the same game. */
+  var coverage = Object.create(null);
+  var full = (1 << bank.length) - 1;
+  var source = CLUES;
+  for (var n = 0; n < source.length; n++) {
+    var c = source[n];
+    if (!c || c.round !== round) continue;
+    var name = c.category;
+    var mask = coverage[name] || 0;
+    if (mask === full) continue;
+    var rung = bank.indexOf(c.value);
+    coverage[name] = rung < 0 ? mask : mask | (1 << rung);
+  }
+  var available = Object.keys(coverage).filter(function (name) {
+    return coverage[name] === full && !S.usedCategories[name];
   });
 
   var chosen = shuffle(available).slice(0, 6);
@@ -2246,12 +1745,26 @@ function buildBoard(round) {
                  ' categories, not 6. A category needs a clue at every rung of ' +
                  'the ' + round + ' ladder, and the rounds do not share.');
   }
-  chosen.forEach(function (name) { S.usedCategories[name] = true; });
+  /* Only the six selected categories need candidate lists. Append in original
+     bank order; don't sample early or cap a large category. The index lives
+     for this deal only, so returning to the lobby retains no second bank. */
+  var selected = Object.create(null);
+  chosen.forEach(function (name) {
+    S.usedCategories[name] = true;
+    selected[name] = bank.map(function () { return []; });
+  });
+  for (var j = 0; chosen.length && j < source.length; j++) {
+    var item = source[j];
+    if (!item || item.round !== round) continue;
+    var buckets = selected[item.category];
+    if (!buckets) continue;
+    var slot = bank.indexOf(item.value);
+    if (slot !== -1) buckets[slot].push(item);
+  }
 
   var columns = chosen.map(function (name) {
-    var cells = bank.map(function (bv, i) {
-      var candidates = byCat[name].filter(function (c) { return c.value === bv; });
-      var clue = shufflingOptions(pick(candidates));
+    var cells = bank.map(function (_, i) {
+      var clue = shufflingOptions(pick(selected[name][i]));
       /* Overwrite the bank's key with the figure the tile prints, so the value
          on screen and the value the clue scores are the same number. */
       clue.value = values[i];
@@ -2411,6 +1924,7 @@ function tile(col, row) {
   btn.className = 'tile';
   btn.dataset.col = col;
   btn.dataset.row = row;
+  btn.setAttribute('aria-label', S.board[col].category + ' · ' + fmt(cell.value));
   btn.appendChild(make('span', 'amt', fmt(cell.value)));
 
   var isOpen = S.clueCtx && S.clueCtx.col === col && S.clueCtx.row === row && S.clue;
@@ -2421,6 +1935,9 @@ function tile(col, row) {
   if (cell.solved) {
     btn.disabled = true;
   } else {
+    btn.addEventListener('focus', function () {
+      if (S.screen === 'board' && S.phase === 'idle' && pickingHere()) markBoardCursor(col, row);
+    });
     btn.addEventListener('click', function () {
       if (!pickingHere()) { denyPick(); return; }
       openClue(col, row);
@@ -3067,7 +2584,8 @@ function writeField(bot, isFinal) {
   var wrap = make('div', 'write-field' + (bot ? ' is-bot' : ''));
 
   var input = document.createElement('input');
-  input.type = 'text';
+  // A contestant (or typing robot) may be sharing the display with the next seat.
+  input.type = isFinal && S.finalQueue.length ? 'password' : 'text';
   input.className = 'write-input';
   input.setAttribute('autocomplete', 'off');
   input.setAttribute('autocorrect', 'off');
@@ -3143,9 +2661,11 @@ function scheduleEarlyLockoutRefresh() {
   if (S.lockoutTimer) { clearTimeout(S.lockoutTimer); S.lockoutTimer = null; }
   var now = Date.now();
   var soonest = Infinity;
-  for (var j = 0; j < S.prematureUntil.length; j++) {
-    if (S.prematureUntil[j] > now && S.prematureUntil[j] < soonest) {
-      soonest = S.prematureUntil[j];
+  var keys = Object.keys(S.prematureUntil);
+  for (var j = 0; j < keys.length; j++) {
+    var until = S.prematureUntil[keys[j]];
+    if (until > now && until < soonest) {
+      soonest = until;
     }
   }
   if (!isFinite(soonest)) return;
@@ -3582,6 +3102,8 @@ function askWager(opts) {
   var lock = make('button', 'primary-btn', T('wager.lock'));
   lock.type = 'button';
   lock.addEventListener('click', function () {
+    if (lock.disabled || S.screen !== 'wager' || !lock.isConnected) return;
+    lock.disabled = true;
     Sound.sfx('select');
     opts.onLock(amount);
   });
@@ -3628,6 +3150,7 @@ function askWager(opts) {
 
 function startFinal() {
   S.roundsDone.push('double');
+  S.onlineVerdict = null;
   var finals = CLUES.filter(function (c) { return c.round === 'final'; });
   S.mode = 'final';
   S.clue = shufflingOptions(pick(finals));
@@ -3668,6 +3191,7 @@ function askFinalAll() {
 function askFinalNext() {
   if (!S.finalQueue.length) { finishMatch(); return; }
   var idx = S.finalQueue.shift();
+  S.onlineVerdict = null;
   var entry = S.finalAnswers.filter(function (a) { return a.player === idx; })[0];
   S.mode = 'final';
   S.holder = idx;
@@ -3735,7 +3259,7 @@ function submitFinalWritten(text) {
     var field = el('clue-actions').querySelector('.write-input');
     if (field) { field.focus(); field.select(); }
     Sound.sfx('select', 0.5);
-    showHostAside(T(verdict.clarification));
+    showHostAside(T(S.finalQueue.length ? 'final.moreSpecific' : verdict.clarification));
     return;
   }
   finishFinal({
@@ -3748,6 +3272,9 @@ function submitFinalWritten(text) {
 
 function finishFinal(result) {
   if (S.mode !== 'final' || S.phase !== 'answering') return;
+  var idx = S.holder;
+  var entry = S.finalAnswers.find(function (a) { return a.player === idx; });
+  if (!entry || entry.outcome) return;
   Sound.cut();
   if (S.finalTimer) { clearInterval(S.finalTimer); S.finalTimer = null; }
   Bots.cancel();
@@ -3755,60 +3282,57 @@ function finishFinal(result) {
   if (clock) clock.remove();
   S.phase = 'resolved';
   var timedOut = result.timedOut === true;
-  var idx = S.holder;
   var player = S.players[idx];
   var isCorrect = result.correct === true;
-  player.score += isCorrect ? S.clue.value : -S.clue.value;
-  noteScore(player, isCorrect);
-  Sound.sfx(isCorrect ? 'correct' : 'incorrect');
-  renderPodiums();
-
-  var buttons = el('clue-actions').querySelectorAll('.option');
-  for (var i = 0; i < buttons.length; i++) {
-    buttons[i].disabled = true;
-    if (!timedOut && result.mark != null && i === result.mark) buttons[i].classList.add('shine', 'is-on');
-    if (i === S.clue.correct) buttons[i].classList.add('is-right');
-    else if (!timedOut && i === result.mark) buttons[i].classList.add('is-wrong');
-    else buttons[i].classList.add('is-dim');
-  }
-  var field = el('clue-actions').querySelector('.write-input');
-  if (field) { field.disabled = true; field.blur(); }
-  var submitBtn = el('clue-actions').querySelector('.write-submit');
-  if (submitBtn) submitBtn.disabled = true;
-
+  entry.outcome = { correct: isCorrect, timedOut: timedOut };
+  var reveal = S.finalQueue.length === 0;
   var verdict = el('clue-verdict');
+  var actions = el('clue-actions');
+  var field = actions.querySelector('.write-input');
+  if (field) { field.disabled = true; field.value = ''; field.blur(); }
+  // Remove the pressed option, focus halo and typed words from the shared stage.
+  actions.innerHTML = '';
   verdict.hidden = false;
-  verdict.className = 'verdict ' + (isCorrect ? 'right' : 'wrong');
   verdict.innerHTML = '';
-  verdict.appendChild(make('div', 'head',
-    T(timedOut ? 'final.timeUp' : (isCorrect ? 'final.correctLead' : 'final.incorrectLead')) +
-    player.name + ' ' + fmt(isCorrect ? S.clue.value : -S.clue.value)));
-  if (result.said && typedHere(idx)) {
-    verdict.appendChild(make('p', 'you-wrote', T('verdict.youWrote', { text: result.said })));
-  }
-  /* Everyone answers the same clue, so the answer, the explanation and the
-     source wait for the last one to answer — otherwise the first contestant's
-     verdict hands the answer to whoever is still sitting there. */
-  if (!S.finalQueue.length) {
+  if (!reveal) {
+    verdict.className = 'verdict';
+    var recorded = T('final.recorded', { name: player.name });
+    verdict.appendChild(make('div', 'head', recorded));
+    S.onlineVerdict = { kind: 'sealed', head: recorded };
+  } else {
+    // All seats have now committed. Until this point even a score change or a
+    // "correct" sound would tell the remaining players how to answer.
+    S.finalAnswers.forEach(function (a) {
+      var contestant = S.players[a.player];
+      var delta = a.outcome.correct ? a.wager : -a.wager;
+      contestant.score += delta;
+      noteScore(contestant, a.outcome.correct);
+      var lead = T(a.outcome.timedOut ? 'final.timeUp' : (a.outcome.correct ? 'final.correctLead' : 'final.incorrectLead'));
+      verdict.appendChild(make('div', 'head', lead + contestant.name + ' ' + fmt(delta)));
+    });
+    verdict.className = 'verdict ' + (isCorrect ? 'right' : 'wrong');
     var ans = make('p', 'answer');
     ans.appendChild(document.createTextNode(T('verdict.answer')));
     ans.appendChild(make('b', null, smartTitleCase(S.clue.answer)));
     verdict.appendChild(ans);
-
     if (S.clue.explanation) verdict.appendChild(make('p', 'explain', S.clue.explanation));
-
     var src = [S.clue.book, S.clue.author, S.clue.page ? T('verdict.sourcePage', { n: num(S.clue.page) }) : null]
       .filter(Boolean).join(' · ');
     if (src) verdict.appendChild(make('div', 'source', src));
+    S.onlineVerdict = { kind: 'final', head: T('final.score'), answer: smartTitleCase(S.clue.answer),
+      explain: S.clue.explanation || null, source: src || null };
+    Sound.sfx(isCorrect ? 'correct' : 'incorrect');
+    Sound.hostLine(isCorrect ? 'right' : (timedOut ? 'timeout' : 'wrong'));
   }
-
-  /* The Final has no steal — the wager is settled and the match is over — so of
-     the two ways to miss, only running out of time gets its own pool here. */
-  Sound.hostLine(isCorrect ? 'right' : (timedOut ? 'timeout' : 'wrong'));
-
-  var next = make('button', 'next-btn', T(S.finalQueue.length ? 'final.next' : 'final.score'));
+  renderPodiums();
+  onlineSync();
+  var next = make('button', 'next-btn', T(reveal ? 'final.score' : 'final.next'));
   next.type = 'button';
-  next.addEventListener('click', function () { askFinalNext(); });
+  next.addEventListener('click', function () {
+    if (next.disabled || S.phase !== 'resolved' || S.holder !== idx) return;
+    next.disabled = true;
+    askFinalNext();
+  });
   verdict.appendChild(next);
 }
 
@@ -3882,9 +3406,10 @@ function startMatch() {
      seat of their own, so the table is never smaller than the people at it. The
      seats nobody took are robots, the same as a couch game. */
   var online = S.online && S.online.role === 'host' ? S.online : null;
-  if (online && S.playerCount < online.order.length + 1) {
-    S.playerCount = Math.min(PLAYER_SEATS, online.order.length + 1);
-  }
+  if (online) online.order.forEach(function (guest) {
+    // Seat 1 may have left after seat 2 joined. Keep the actual seat number.
+    S.playerCount = Math.max(S.playerCount, Math.min(PLAYER_SEATS, guest.seat + 1));
+  });
   /* The seats are about to be rebuilt from nothing, and the streak counters and
      the record of who led live on the seats — so the ledger resets with them
      rather than carrying a match's worth of history into the next one. */
@@ -3916,7 +3441,7 @@ function startMatch() {
   stopBoardClock();
   S.round = 'single';
   S.roundsDone = [];
-  S.usedCategories = {};
+  S.usedCategories = Object.create(null);
   S.lockedOut = [];
   S.buzzed = null;
   S.holder = null;
@@ -3952,20 +3477,23 @@ function initBoardChrome() {
      attribute rather than by id so the three are one listener. */
   var openers = document.querySelectorAll('[data-open-menu]');
   for (var m = 0; m < openers.length; m++) openers[m].addEventListener('click', openMenu);
+  el('match-menu').addEventListener('focusin', function (ev) {
+    var index = Array.prototype.indexOf.call(menuButtons(), ev.target);
+    if (index >= 0 && index !== S.menuIndex) { S.menuIndex = index; paintMenu(); }
+  });
   el('match-menu').addEventListener('click', function (ev) {
     if (ev.target === el('match-menu')) closeMenu();
     var btn = ev.target.closest('button[data-menu]');
     if (!btn) return;
     var action = btn.dataset.menu;
 
+    if (action === 'settings') {
+      openSettings({ currentTarget: btn });
+      return;
+    }
     closeMenu();
     if (action === 'resume') return;
     if (action === 'restart') { startMatch(); return; }
-    /* The same panel the lobby opens, reached from inside a match. Closing the
-       menu first is what keeps the two overlays from stacking: `openOverlay()`
-       hands the pad the first one it finds, and a settings panel hidden behind a
-       live match menu would be unreachable to a controller. */
-    if (action === 'settings') { openSettings(); return; }
     if (action === 'lobby') {
       stopClueClock();
       stopBoardClock();
@@ -4021,24 +3549,30 @@ function initBoardChrome() {
 
 /* One opener for the settings panel, because it now has two doors: the lobby's
    button and the in-match menu. */
-function openSettings() {
+function openSettings(ev) {
   /* The keyboard row describes the answer controls, and the two answer modes
      have different ones — A–D versus typing. Pick the row's string here rather
      than leaving it fixed, or a write-in room is told to press keys it has no
      buttons for. */
   var kb = document.querySelector('[data-i18n-html^="settings.keyboardBody"]');
   if (kb) {
-    kb.setAttribute('data-i18n-html',
-      S.answerMode === 'write' ? 'settings.keyboardBodyWrite' : 'settings.keyboardBody');
-    applyI18n();
+    // Language changes already refresh this row with the rest of the UI.
+    // Switching answer mode changes only its trusted, localized keyboard hint.
+    var key = S.answerMode === 'write' ? 'settings.keyboardBodyWrite' : 'settings.keyboardBody';
+    if (kb.getAttribute('data-i18n-html') !== key) {
+      kb.setAttribute('data-i18n-html', key);
+      kb.innerHTML = T(key);
+    }
   }
   Sound.sfx('select');
-  el('settings-panel').hidden = false;
+  presentPanel(el('settings-panel'), ev && ev.currentTarget || document.activeElement);
 }
 
-function openMenu() {
+function openMenu(ev) {
+  if (panelStack.length) return;
   S.menuIndex = 0;
-  el('match-menu').hidden = false;
+  var trigger = ev && ev.currentTarget || document.querySelector('.screen.is-active [data-open-menu]');
+  presentPanel(el('match-menu'), trigger);
   paintMenu();
   /* The board clock waits while the menu is up, and `showHeld` is what does the
      waiting now. It used to be stopped here and restarted on the way out, which
@@ -4049,7 +3583,7 @@ function openMenu() {
 }
 
 function closeMenu() {
-  el('match-menu').hidden = true;
+  dismissPanel(el('match-menu'));
 }
 
 function menuButtons() {
@@ -4062,7 +3596,7 @@ function paintMenu() {
     btns[i].classList.toggle('shine', true);
     btns[i].classList.toggle('is-on', i === S.menuIndex);
   }
-  paintStage();
+  // Stage controls are painted at boot and when their values change.
 }
 
 /* The two switches, handed to the halves that obey them and then written into
@@ -4096,8 +3630,23 @@ function paintStage() {
 
 // ── Input ──────────────────────────────────────────────────
 
+// Moving the highlight is not a new turn: don't rebuild the board, rearm the
+// bot, reset the pick clock, scroll back to category one or drop keyboard focus.
+function markBoardCursor(col, row) {
+  var board = el('board');
+  if (!board || (S.cursor.col === col && S.cursor.row === row)) return;
+  var old = board.querySelector('.tile.is-on');
+  var next = board.querySelector('.tile[data-col="' + col + '"][data-row="' + row + '"]');
+  if (!next || next.disabled) return;
+  if (old) old.classList.remove('shine', 'is-on');
+  next.classList.add('shine', 'is-on');
+  S.cursor = { col: col, row: row };
+  onlineSync();
+}
+
 function moveCursor(dc, dr) {
   if (!S.board.length) return;
+  if (dc && getComputedStyle(el('board')).direction === 'rtl') dc = -dc;
   var col = S.cursor.col, row = S.cursor.row;
   /* Step past anything already answered. The cursor is only ever lit on a live
      cell, so parking it on a dead one would look like the cursor had gone and
@@ -4114,9 +3663,13 @@ function moveCursor(dc, dr) {
   var landed = S.board[col] && S.board[col].cells[row];
   if (!landed || landed.solved) { col = S.cursor.col; row = S.cursor.row; }
   if (col === S.cursor.col && row === S.cursor.row) return;
-  S.cursor = { col: col, row: row };
+  markBoardCursor(col, row);
+  var btn = el('board').querySelector('.tile.is-on');
+  if (btn) {
+    btn.focus({ preventScroll: true });
+    btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   Sound.sfx('select', 0.3);
-  renderBoard();
 }
 
 /* What the arrow keys walk on a screen that has no cursor of its own. Focus moves
@@ -4185,6 +3738,16 @@ function initKeyboard() {
        how-to — and the frontmost thing is what the keyboard answers to first. */
     var overlay = document.querySelector('.overlay:not([hidden])');
 
+    if (overlay && ev.key === 'Tab') {
+      var controls = focusables(overlay);
+      var at = controls.indexOf(document.activeElement);
+      if (controls.length && ((ev.shiftKey && at <= 0) ||
+          (!ev.shiftKey && at === controls.length - 1))) {
+        ev.preventDefault();
+        controls[ev.shiftKey ? controls.length - 1 : 0].focus();
+      }
+      return;
+    }
     if (ev.key === 'Escape') {
       if (menuOpen) { closeMenu(); return; }
       if (overlay) {
@@ -4202,8 +3765,8 @@ function initKeyboard() {
       var btns = menuButtons();
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
-        S.menuIndex = (S.menuIndex + (ev.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length;
-        paintMenu();
+        var next = (S.menuIndex + (ev.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length;
+        btns[next].focus(); // focusin owns selection and paints it once.
         Sound.sfx('select', 0.3);
         return;
       }
@@ -4219,6 +3782,11 @@ function initKeyboard() {
       if (!typing) walkFocus(ev, overlay);
       return;
     }
+
+    // Native focused controls own their activation: Tab → Menu → Return
+    // must not open the cursor's clue behind that button (also on the wager).
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target &&
+        ev.target.closest && ev.target.closest('[data-open-menu], .board-cat-nav button, #board .tile')) return;
 
     if (S.screen === 'board') {
       var arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -4597,7 +4165,7 @@ var Pads = (function () {
     if (ov.id === 'match-menu') { closeMenu(); Sound.sfx('select', 0.4); return; }
     var shut = ov.querySelector('[data-close]');
     if (shut) { shut.click(); return; }
-    ov.hidden = true;
+    dismissPanel(ov);
     Sound.sfx('select', 0.4);
   }
 
@@ -4637,7 +4205,7 @@ var Pads = (function () {
          whatever the button tears down happen here too. */
       var shut = overlay.querySelector('[data-close]');
       if (shut) { shut.click(); return true; }
-      overlay.hidden = true;
+      dismissPanel(overlay);
       return true;
     }
 
@@ -4667,7 +4235,6 @@ var Pads = (function () {
     var menuEl = openOverlay();
     if (menuEl) {
       var okey = menuEl.id;
-      var oring = nodes('button', menuEl);
       /* Right stick scrolls tall overlay cards (Reading List, Settings, How to Play). */
       var ry = pad.axes[3] || 0;
       if (Math.abs(ry) > 0.35) {
@@ -4679,14 +4246,21 @@ var Pads = (function () {
       var dir = direction(pad);
       var r = repeat[padIndex] || (repeat[padIndex] = { dir: null, at: 0 });
       var t = now();
+      var moving = false;
       if (dir !== r.dir) {
         r.dir = dir; r.at = t + FIRST_REPEAT;
-        if (dir) shift(okey, oring, dir === 'up' || dir === 'left' ? -1 : 1);
+        moving = !!dir;
       } else if (dir && t >= r.at) {
         r.at = t + REPEAT_RATE;
-        shift(okey, oring, dir === 'up' || dir === 'left' ? -1 : 1);
+        moving = true;
       }
-      if (is[A] && !was[A]) {
+      var confirm = is[A] && !was[A];
+      if (!moving && !confirm) return;
+      // Measure available controls only for an action. Do not retain the ring:
+      // hidden or disabled controls may change before the next button press.
+      var oring = nodes('button', menuEl);
+      if (moving) shift(okey, oring, dir === 'up' || dir === 'left' ? -1 : 1);
+      if (confirm) {
         var ob = oring[Math.min(focus[okey] || 0, Math.max(0, oring.length - 1))];
         if (ob) ob.click();
       }
@@ -5262,7 +4836,8 @@ var Online = {
   tick: null,      /* the guest's repaint interval */
   wager: null,     /* host side: the wager waiting on somebody else's thumb */
   draft: '',       /* guest side: what is typed but not yet locked */
-  bet: 0,
+  bet: null, // zero is a legitimate wager
+  localLang: null, // a host may set the room language, never the saved preference
   cooled: false,
   name: '',        /* guest side: what to call me when I come back */
   cid: '',         /* guest side: who I am, so the host can hand me my chair */
@@ -5406,7 +4981,7 @@ function onlineSnapshot() {
     }),
     roster: onlineRoster(),
     clock: onlineClock(),
-    verdict: S.onlineVerdict || null,
+    verdict: S.screen === 'clue' ? S.onlineVerdict || null : null,
     labels: remoteLabels()
   };
   out.clockKey = out.clock ? out.clock.label + '|' + out.clock.total : null;
@@ -5429,14 +5004,15 @@ function onlineSnapshot() {
   }
 
   if (S.screen === 'clue' && S.clue) {
+    out.clueId = S.clue.id;
     out.category = S.clue.category;
     out.value = fmtT(S.clue.value);
     out.text = S.clue.clue;
-    out.options = S.clue.displayOptions ? S.clue.displayOptions.slice() :
-      (S.clue.options ? S.clue.options.slice() : null);
+    out.options = out.writing ? null : (S.clue.displayOptions || S.clue.options || []).slice();
     /* `resolved` is the only phase at which the answer is already public — the
        steal retry puts the clue back to `reading` and takes it away again. */
-    out.correct = S.phase === 'resolved' ? S.clue.correct : null;
+    out.correct = !out.writing && S.phase === 'resolved' &&
+      (S.mode !== 'final' || !S.finalQueue.length) ? S.clue.correct : null;
   }
   if (S.screen === 'wager' && S.clue) {
     out.category = S.clue.category;
@@ -5528,7 +5104,8 @@ function hostMessage(peerId, msg) {
        phone that has stopped being the chooser mid-tap must not be able to open
        somebody else's board. */
     if (S.screen !== 'board' || !chooserLive() || S.chooser !== seat) return;
-    var col = Number(msg.col), row = Number(msg.row);
+    var col = msg.col, row = msg.row;
+    if (!Number.isInteger(col) || !Number.isInteger(row)) return;
     if (!(col >= 0 && col < S.board.length)) return;
     if (!(row >= 0 && row < S.board[col].cells.length)) return;
     if (S.board[col].cells[row].solved) return;
@@ -5937,13 +5514,39 @@ function remoteRender() {
   if (!body) return;
   var snap = Online.snap;
   var shape = remoteShape(snap);
+  var holder = snap && (snap.mode === 'final' ? snap.holder : snap.buzzed);
+  var writeTurn = shape === 'answering' && snap.writing && holder === Online.me ?
+    JSON.stringify([snap.clueId || [snap.category, snap.text], snap.round, snap.mode, holder, snap.lang]) : null;
+  var sameTurn = writeTurn != null && Online.writeTurn === writeTurn;
+  if (!sameTurn) {
+    Online.draft = '';
+    Online.focused = false;
+  }
+  Online.writeTurn = writeTurn;
+  if (sameTurn && body.querySelector('#remote-write')) {
+    // A snapshot is not a new text field. Retaining the element is essential
+    // for the active Persian keyboard composition and selected text on mobile.
+    var oldStrip = body.querySelector('.remote-strip');
+    if (oldStrip) oldStrip.replaceWith(remoteScoreStrip(snap));
+    var oldDial = body.querySelector('#remote-clock');
+    if (snap.clock) {
+      if (!oldDial) {
+        oldDial = make('div', 'clock remote-clock');
+        oldDial.id = 'remote-clock';
+        body.querySelector('.remote-stage').appendChild(oldDial);
+      }
+      Online.shown = -1;
+      remoteTick();
+    } else if (oldDial) oldDial.remove();
+    return;
+  }
 
   /* Leaving a window ends its business: the draft goes back to empty, the bet
      goes back to the middle, and the caret is free to be taken again. */
   if (shape !== Online.shape) {
     Online.focused = false;
     if (shape !== 'answering') Online.draft = '';
-    if (shape !== 'wager') { Online.bet = 0; Online.wagerAsk = null; }
+    if (shape !== 'wager') { Online.bet = null; Online.wagerAsk = null; }
     Online.shape = shape;
   }
 
@@ -6031,7 +5634,8 @@ function guestMessage(msg) {
   var snap = msg.snap;
   if (!snap || !Array.isArray(snap.players) || !Array.isArray(snap.roster)) return;
   if ((snap.lang === 'en' || snap.lang === 'fa') && snap.lang !== window.getLang()) {
-    setLang(snap.lang);
+    if (Online.localLang == null) Online.localLang = window.getLang();
+    setLang(snap.lang, false);
   }
   var clock = snap.clock;
   if (clock) {
@@ -6043,7 +5647,8 @@ function guestMessage(msg) {
   }
   Online.snap = snap;
   Online.wagerAsk = msg.wager || null;
-  if (msg.wager && !Online.bet) Online.bet = msg.wager.amount;
+  if (!msg.wager) Online.bet = null;
+  else if (Online.bet == null) Online.bet = msg.wager.amount;
 
   if (snap.started && S.screen !== 'remote') show('remote');
   if (S.screen === 'remote') remoteRender();
@@ -6074,9 +5679,14 @@ function onlineLeave() {
   Online.order = [];
   Online.me = -1;
   Online.shape = null;
+  Online.writeTurn = null;
   Online.wager = null;
   Online.wagerAsk = null;
-  Online.bet = 0;
+  Online.bet = null;
+  if (Online.localLang != null) {
+    setLang(Online.localLang, false);
+    Online.localLang = null;
+  }
   Online.draft = '';
   Online.role = null;
   Online.code = null;
@@ -6105,10 +5715,10 @@ function onlineRejoinPrompt() {
    a different connection is the same person to the host's table. */
 function onlineCid() {
   var id = '';
-  try { id = localStorage.getItem('jpd-cid') || ''; } catch (err) { /* no storage */ }
+  try { id = localStorage.getItem('genius.silent-preview.controller') || ''; } catch (err) { /* no storage */ }
   if (!id) {
     id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    try { localStorage.setItem('jpd-cid', id); } catch (err) { /* no storage */ }
+    try { localStorage.setItem('genius.silent-preview.controller', id); } catch (err) { /* no storage */ }
   }
   return id;
 }
@@ -6436,7 +6046,7 @@ function initUpdate() {
     var rowDot = el('settings-update-dot');
     if (rowDot) rowDot.hidden = !fresh;
     var rowNote = el('settings-update-note');
-    if (rowNote) rowNote.textContent = fresh ? T('update.newer', vars) : '';
+    if (rowNote) rowNote.textContent = fresh ? T('update.newer', vars) : T('update.preview');
 
     var status = el('update-status');
     if (status) {
@@ -6460,9 +6070,9 @@ function initUpdate() {
     }
   }
 
-  function openCard() {
+  function openCard(ev) {
     Sound.sfx('select');
-    el('update-panel').hidden = false;
+    presentPanel(el('update-panel'), ev && ev.currentTarget || document.activeElement);
     var state = Update.state();
     if (state === 'idle' || state === 'unknown') Update.check();
   }
@@ -6482,7 +6092,7 @@ function initUpdate() {
   document.addEventListener('langchange', function () { say(Update.state()); });
 
   say(Update.state());
-  Update.check();
+  // The player can request version discovery from the update card.
 }
 
 function boot() {
@@ -6546,7 +6156,7 @@ function boot() {
     else Sound.suspend();
   });
   window.addEventListener('pageshow', function () { Sound.resume(); });
-  window.addEventListener('pagehide', function () { Sound.suspend(); });
+  window.addEventListener('pagehide', function (e) { Sound.suspend(!!(e && e.persisted === false)); });
 
   watchKeyboard();
 
@@ -6588,21 +6198,8 @@ function keepOffline() {
   if (!navigator.serviceWorker || !navigator.serviceWorker.register) return;
   if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
   try {
-    var hadController = !!navigator.serviceWorker.controller;
-    var swRev = '20261128-genius-4';
-    var reloadOnce = function () {
-      try {
-        if (sessionStorage.getItem('jeopardy.swReloaded') === swRev) return;
-        sessionStorage.setItem('jeopardy.swReloaded', swRev);
-      } catch (e) {}
-      location.reload();
-    };
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (hadController) reloadOnce();
-    });
-    navigator.serviceWorker.addEventListener('message', function (ev) {
-      if (ev.data && ev.data.type === 'SW_UPDATED' && hadController) reloadOnce();
-    });
+    var swRev = '20261228-silent-preview-1';
+    // Never force a reload during a game because another tab installed a worker.
     /* The version and revision are in the address on purpose: a new cut registers
        a new URL with `updateViaCache: 'none'`, forcing an immediate byte check
        and purging any older cached shell. */
@@ -6663,7 +6260,7 @@ var BOOT_MIN_MS = 1500;
 /* Patience, not a verdict: a file still in flight when this runs is left to
    arrive later and the door opens without it. The show is never held shut by a
    file that will not come. */
-var BOOT_SLOW_MS = 8000;
+var BOOT_SLOW_MS = 4000;
 
 /* How many files the pass may have in flight at once. A phone is half the reason
    the number exists — hundreds of open requests is more than a handset will carry,
@@ -6714,22 +6311,30 @@ function bootWarm() {
     hold(BOOT_ART[i]);
   }
 
-  /* Generated from the shipped tree. This covers CSS-only art, every voice and
-     sting, and the fonts as well as the pictures already in the document. */
-  var shipped = window.BOOT_ASSETS || [];
-  if (!local) for (i = 0; i < shipped.length; i++) add(shipped[i].src, shipped[i].kind);
-
+  /* Register versioned edition assets FIRST (before any untagged manifest
+     entries) so ?v= cache-busting tags are never dropped by seen[key].
+     Only warm what the front door and active language actually need — never
+     flood the network with 280+ audio files and inactive editions' backdrops
+     on initial load. */
+  var activeLang = (window.getLang && window.getLang() === 'fa') ? 'fa' : 'en';
   var eds = window.getEditions ? window.getEditions() : [];
   for (i = 0; i < eds.length; i++) {
-    add(eds[i].tile, 'image'); add(eds[i].hero, 'image'); add(eds[i].logo, 'image');
-    if (eds[i].logoFa) add(eds[i].logoFa, 'image');
-    var extra = eds[i].art || [];
-    for (j = 0; j < extra.length; j++) add(extra[j], 'image');
-    /* Every circle on the door wears its edition's tile, and the lockup is the
-       wordmark, so both are the door's own furniture. What an edition wears once
-       it has been opened is not. */
-    hold(eds[i].tile); hold(eds[i].logo);
-    if (eds[i].logoFa) hold(eds[i].logoFa);
+    add(eds[i].tile, 'image');
+    hold(eds[i].tile);
+    var activeLogo = (activeLang === 'fa' && eds[i].logoFa) ? eds[i].logoFa : eds[i].logo;
+    if (activeLogo) {
+      add(activeLogo, 'image');
+      if (eds[i].id === 'general') hold(activeLogo);
+    }
+  }
+
+  /* Warm only the lightweight font files from BOOT_ASSETS (not all 58 MB of
+     course audio and inactive edition art, which now load cleanly on demand). */
+  var shipped = window.BOOT_ASSETS || [];
+  if (!local) {
+    for (i = 0; i < shipped.length; i++) {
+      if (shipped[i].kind === 'font') add(shipped[i].src, 'font');
+    }
   }
 
   /* A `?ed=` link skips the door for one edition's title card, so when this pass
@@ -6740,19 +6345,42 @@ function bootWarm() {
     var opening = window.getEdition ? window.getEdition() : '';
     for (i = 0; i < eds.length; i++) if (eds[i].id === opening) bound = eds[i];
     if (bound) {
+      add(bound.hero, 'image');
       hold(bound.hero);
       var wears = bound.art || [];
-      for (i = 0; i < wears.length; i++) hold(wears[i]);
+      for (i = 0; i < wears.length; i++) { add(wears[i], 'image'); hold(wears[i]); }
     }
   }
 
-  /* And the figure at the foot of the stage, every show's. She is the one picture
-     that is asked for mid-match rather than at a screen change, so without this
-     the first verdict of a round is where her face arrives. */
-  if (window.HostLayer && window.HostLayer.art) {
-    var floor = window.HostLayer.art();
-    for (i = 0; i < floor.length; i++) add(floor[i], 'image');
+  /* Warm the active edition's own art (hero, logos, sprite) lazily on demand
+     when an edition or language is selected, instead of saturating initial boot. */
+  var warmedEd = {};
+  function warmEditionAssets(edId) {
+    if (local || !edId) return;
+    var langNow = (window.getLang && window.getLang() === 'fa') ? 'fa' : 'en';
+    var key = edId + ':' + langNow;
+    if (warmedEd[key]) return;
+    warmedEd[key] = 1;
+    var all = window.getEditions ? window.getEditions() : [];
+    for (var k = 0; k < all.length; k++) {
+      if (all[k].id !== edId) continue;
+      var imgsToWarm = [all[k].hero, (langNow === 'fa' && all[k].logoFa) ? all[k].logoFa : all[k].logo];
+      if (all[k].art) imgsToWarm = imgsToWarm.concat(all[k].art);
+      for (var m = 0; m < imgsToWarm.length; m++) {
+        if (!imgsToWarm[m]) continue;
+        var im = new Image();
+        im.decoding = 'async';
+        im.src = imgsToWarm[m];
+      }
+      break;
+    }
   }
+  document.addEventListener('editionchange', function (e) {
+    if (e.detail && e.detail.id) warmEditionAssets(e.detail.id);
+  });
+  document.addEventListener('langchange', function () {
+    if (window.peekEdition && window.peekEdition()) warmEditionAssets(window.peekEdition());
+  });
 
   /* Which of them the door is actually waiting on — and they go first. The roster
      is built by appending: the document's pictures, this screen's three, then the
@@ -6804,7 +6432,7 @@ function bootWarm() {
       var target = S.bootTarget || 'front';
       setTimeout(function () {
         if (S.screen === 'boot') show(target);
-      }, 320);
+      }, 150);
     }, pause);
   };
 

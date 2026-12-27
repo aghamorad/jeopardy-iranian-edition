@@ -109,6 +109,8 @@
       'setup.contestants': 'Contestants',
       'setup.names': 'Names',
       'setup.sound': 'Sound',
+      'update.preview': 'Silent preview. The version checker compares stable releases.',
+      'sound.unavailable': 'Not included in this preview',
       'setup.on': 'On',
       'setup.off': 'Off',
       'setup.start': 'Take the stage',
@@ -300,6 +302,8 @@
       'setup.contestants': 'شرکت‌کنندگان',
       'setup.names': 'اسم‌ها',
       'setup.sound': 'صدا',
+      'update.preview': 'نسخهٔ آزمایشیِ بی‌صدا. فقط نسخه‌های پایدار برای به‌روزرسانی بررسی می‌شوند.',
+      'sound.unavailable': 'در این نسخهٔ آزمایشی صدا وجود ندارد',
       'setup.on': 'روشن',
       'setup.off': 'خاموش',
       'setup.start': 'برو روی صحنه',
@@ -534,6 +538,8 @@
       'final.timeUp': 'Time’s up — ',
       'final.correctLead': 'Correct — ',
       'final.incorrectLead': 'Incorrect — ',
+      'final.moreSpecific': 'Please be more specific.',
+      'final.recorded': 'Answer recorded for {name}.',
       'final.next': 'Next Contestant',
       'final.score': 'Final Score',
 
@@ -693,6 +699,8 @@
       'final.timeUp': 'وقت تمام — ',
       'final.correctLead': 'درست — ',
       'final.incorrectLead': 'غلط — ',
+      'final.moreSpecific': 'کمی دقیق‌تر جواب بدهید.',
+      'final.recorded': 'پاسخ {name} ثبت شد.',
       'final.next': 'نفر بعدی',
       'final.score': 'امتیاز نهایی',
 
@@ -836,7 +844,7 @@
 
   /* The one switch. Everything else — the mirrored rails, the Persian face, the
      numbers — is CSS keyed off `dir`, so this is the whole of it. */
-  function setLang(code) {
+  function setLang(code, persist) {
     var next = code === 'fa' ? 'fa' : 'en';
     if (next !== LANG && !document.dispatchEvent(new CustomEvent('beforelangchange', {
       cancelable: true, detail: { lang: next }
@@ -850,7 +858,9 @@
 
     document.body.classList.toggle('lang-fa', LANG === 'fa');
 
-    try { localStorage.setItem('jeopardy.lang', LANG); } catch (e) { /* file:// */ }
+    if (persist !== false) {
+      try { localStorage.setItem('genius.silent-preview.lang', LANG); } catch (e) { /* file:// */ }
+    }
 
     apply(document);
 
@@ -861,7 +871,7 @@
 
   function savedLang() {
     try {
-      var v = localStorage.getItem('jeopardy.lang');
+      var v = localStorage.getItem('genius.silent-preview.lang');
       return v === 'fa' ? 'fa' : 'en';
     } catch (e) { return 'en'; }
   }

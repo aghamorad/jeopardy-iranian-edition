@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070707">
+<meta http-equiv="Content-Security-Policy" content="media-src 'none'; object-src 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GENIUS! Iran">
-<title>GENIUS! — Iranian Edition</title>
-<meta name="description" content="An Iranian-history quiz show in English and Persian — 4,167 sourced clues, 886 categories, three courses, three contestants. Every clue carries its source.">
+<title>GENIUS! — Iranian Edition (Silent Preview)</title>
+<meta name="description" content="An Iranian-history quiz show in English and Persian — 6,051 bilingual main-game clues, three courses, three contestants. Every clue carries its source.">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20260921-khorshid-1">
 <link rel="icon" href="assets/icon-512.png?v=20260921-khorshid-1">
 <meta property="og:title" content="GENIUS! — Iranian Edition">
-<meta property="og:description" content="An Iranian-history quiz show in English and Persian. 4,167 sourced clues across 886 categories, plus three full courses.">
+<meta property="og:description" content="An Iranian-history quiz show in English and Persian. 6,051 bilingual main-game clues, plus three full courses.">
 <meta property="og:image" content="assets/og.jpg?v=20261121-genius-1">
-<link rel="stylesheet" href="styles.css?v=20261121-genius-2">
+<link rel="stylesheet" href="styles.css?v=20261228-silent-preview-1">
 <!-- One block per course: the skin here, and — at the foot of the body, in the same
      order — its two banks and its registration. Adding a course under `courses/`
      means adding both blocks and nothing else in this file. Loaded after the show's
@@ -578,10 +579,7 @@
 
           <div class="setup-row">
             <span class="setup-label" data-i18n="setup.sound">Sound</span>
-            <div class="segmented" id="sound-toggle" role="radiogroup" data-i18n-aria="setup.sound">
-              <button type="button" data-sound="on" role="radio" aria-checked="true" class="is-on" data-i18n="setup.on">On</button>
-              <button type="button" data-sound="off" role="radio" data-i18n="setup.off">Off</button>
-            </div>
+            <span id="sound-toggle-status" data-i18n="sound.unavailable">Not included in this preview</span>
           </div>
 
           <div class="setup-row">
@@ -748,9 +746,9 @@
   </section>
 
   <!-- ── Match menu ────────────────────────────────────────── -->
-  <div id="match-menu" class="overlay" hidden>
+  <div id="match-menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="match-menu-title" hidden>
     <div class="overlay-card">
-      <p class="eyebrow" data-i18n="menu.eyebrow">Match menu</p>
+      <p class="eyebrow" id="match-menu-title" tabindex="-1" data-i18n="menu.eyebrow">Match menu</p>
       <button type="button" data-menu="resume" class="pill"><span class="pill-label" data-i18n="menu.resume">Continue playing</span><span class="chev"></span></button>
       <button type="button" data-menu="restart" class="pill"><span class="pill-label" data-i18n="menu.restart">New match</span><span class="chev"></span></button>
       <!-- Settings used to live in the lobby and nowhere else, so a player two
@@ -767,15 +765,12 @@
   </div>
 
   <!-- ── Settings ──────────────────────────────────────────── -->
-  <div id="settings-panel" class="overlay" hidden>
+  <div id="settings-panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="settings-panel-title" hidden>
     <div class="overlay-card">
-      <p class="eyebrow" data-i18n="settings.eyebrow">Settings</p>
+      <p class="eyebrow" id="settings-panel-title" tabindex="-1" data-i18n="settings.eyebrow">Settings</p>
       <div class="overlay-row">
         <span class="setup-label" data-i18n="settings.sound">Music &amp; sound</span>
-        <div class="segmented" id="settings-sound" role="radiogroup" data-i18n-aria="settings.sound">
-          <button type="button" data-sound="on" role="radio" data-i18n="setup.on">On</button>
-          <button type="button" data-sound="off" role="radio" data-i18n="setup.off">Off</button>
-        </div>
+        <span id="settings-sound-status" data-i18n="sound.unavailable">Not included in this preview</span>
       </div>
       <!-- The two stage switches, and the volume, under the sound switch they
            belong beside. They are session-only, like the sound switch above
@@ -788,13 +783,7 @@
           <button type="button" data-sprites="off" role="radio" data-i18n="setup.off">Off</button>
         </div>
       </div>
-      <div class="overlay-row">
-        <span class="setup-label" data-i18n="settings.voice">Host voice</span>
-        <div class="segmented" id="settings-voice" role="radiogroup" data-i18n-aria="settings.voice">
-          <button type="button" data-voice="on" role="radio" data-i18n="setup.on">On</button>
-          <button type="button" data-voice="off" role="radio" data-i18n="setup.off">Off</button>
-        </div>
-      </div>
+
       <!-- Dropped on a platform that ignores the volume property — iOS WebKit
            answers 1 to every read — because a slider that moves and changes
            nothing is a lie about the machine the player is holding. -->
@@ -851,9 +840,9 @@
        Settings, and never opened on its own. A check that threw a card over the
        lobby on launch would be the show interrupting itself to talk about
        itself, which is the one thing it never does. -->
-  <div id="update-panel" class="overlay" hidden>
+  <div id="update-panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="update-panel-title" hidden>
     <div class="overlay-card">
-      <p class="eyebrow" data-i18n="update.eyebrow">Updates</p>
+      <p class="eyebrow" id="update-panel-title" tabindex="-1" data-i18n="update.eyebrow">Updates</p>
       <div class="overlay-row">
         <span class="setup-label" data-i18n="update.label">Version</span>
         <p class="overlay-copy update-status" id="update-status"></p>
@@ -872,9 +861,9 @@
   </div>
 
   <!-- ── How to play ───────────────────────────────────────── -->
-  <div id="howto-panel" class="overlay" hidden>
+  <div id="howto-panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-panel-title" hidden>
     <div class="overlay-card">
-      <p class="eyebrow" data-i18n="howto.eyebrow">How to play</p>
+      <p class="eyebrow" id="howto-panel-title" tabindex="-1" data-i18n="howto.eyebrow">How to play</p>
       <p class="overlay-copy" data-i18n-html="howto.body1">Pick a tile from the board to open a clue. When the clue
       appears, everyone races to hit their own <em>Buzz</em> button — first one in gets the
       floor and chooses an answer. Right answers add the clue’s value; wrong ones subtract
@@ -893,9 +882,9 @@
        a build carries MAIN plus every course it has a folder for, so the list
        is a runtime fact and any markup listing it would go stale the first time
        a course is added. The current one is the row the green rim marks. -->
-  <div id="editions-panel" class="overlay" hidden>
+  <div id="editions-panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="editions-panel-title" hidden>
     <div class="overlay-card">
-      <p class="eyebrow" data-i18n="editions.title">Which show?</p>
+      <p class="eyebrow" id="editions-panel-title" tabindex="-1" data-i18n="editions.title">Which show?</p>
       <p class="overlay-copy" data-i18n="editions.body">One show, different questions. The main edition deals from the whole bank; each course deals only from its own.</p>
       <div class="overlay-row" id="editions-body"></div>
       <button type="button" class="pill" data-close="editions-panel">
@@ -914,12 +903,12 @@
        citations and a 520px card wraps every title onto three lines. The head
        carries the edition's own tile and name, so the panel is never ambiguous
        about whose corpus you are reading. -->
-  <div id="reading-panel" class="overlay" hidden>
+  <div id="reading-panel" class="overlay" role="dialog" aria-modal="true" aria-labelledby="reading-panel-title" hidden>
     <div class="overlay-card is-wide">
       <div class="reading-head">
         <img class="reading-tile" id="reading-tile" src="" alt="" aria-hidden="true" hidden>
         <div>
-          <p class="eyebrow" data-i18n="reading.title">Reading list</p>
+          <p class="eyebrow" id="reading-panel-title" tabindex="-1" data-i18n="reading.title">Reading list</p>
           <p class="reading-for" id="reading-for"></p>
         </div>
       </div>
@@ -932,12 +921,12 @@
 
 </div>
 
-<script src="i18n.js?v=20261121-genius-1"></script>
+<script src="i18n.js?v=20261228-silent-preview-1"></script>
 <script src="vendor/peerjs.min.js?v=20260915-globe-22"></script>
 <script src="net.js?v=20260915-mp-1"></script>
-<script src="update.js?v=20260917-updates"></script>
-<script src="data/clues.js?v=20260915-globe-22"></script>
-<script src="data/clues_fa.js?v=20260915-globe-22"></script>
+<script src="update.js?v=20261228-silent-preview-1"></script>
+<script src="data/clues.js?v=20261228-silent-preview-1"></script>
+<script src="data/clues_fa.js?v=20261228-silent-preview-1"></script>
 <!-- MAIN's shelf, for the Reading List panel: a generated file, one entry per
      book in the corpus manifest. The course's own shelf loads with the course
      below, because a shelf belongs to the edition that reads it. -->
@@ -945,7 +934,7 @@
 <!-- The registry, which also registers MAIN out of the two banks above. It loads
      after them, and before any course: a course cannot register until `general`
      has, and `general` registering first is what makes it the default. -->
-<script src="editions.js?v=20261121-genius-3"></script>
+<script src="editions.js?v=20261228-silent-preview-1"></script>
 <!-- One block per course, in the order the chooser lists them. The banks first so
      the registration can name them, exactly as MAIN's do above. Add a course by
      copying its folder under `courses/` and adding three tags here plus one
@@ -971,7 +960,7 @@
 <script src="courses/pahlavis/course.js?v=20261121-genius-1"></script>
 
 <script src="answers.js?v=20260915-globe-22"></script>
-<script src="data/boot_assets.js?v=20261128-genius-4"></script>
-<script src="app.js?v=20261128-genius-4"></script>
+<script src="data/boot_assets.js?v=20261228-silent-preview-1"></script>
+<script src="app.js?v=20261228-silent-preview-1"></script>
 </body>
 </html>

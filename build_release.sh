@@ -6,13 +6,23 @@ cd "$PROJECT_DIR"
 # The build's version is not decided here. It is declared once in `Web/update.js`
 # — the file the boot-time update check compares against — and read back out, so
 # a bundle cannot end up advertising a number the check inside it disagrees with.
-chmod +x "$PROJECT_DIR/Tools/show_version.sh"
+# No source mutations when packaging.
 VERSION="$("$PROJECT_DIR/Tools/show_version.sh")"
 BUILD="$("$PROJECT_DIR/Tools/show_version.sh" --build)"
 
 export SWIFT_MODULECACHE_PATH="${SWIFT_MODULECACHE_PATH:-$PROJECT_DIR/.build/ModuleCache}"
 export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$PROJECT_DIR/.build/ClangModuleCache}"
 mkdir -p "$SWIFT_MODULECACHE_PATH" "$CLANG_MODULE_CACHE_PATH"
+
+OUT="${GENIUS_OUTPUT_DIR:-$PROJECT_DIR/dist}"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+FINAL="$OUT/Genius Iranian Edition Silent Preview.app"
+[[ ! -e "$FINAL" && ! -L "$FINAL" ]] || { echo "Output already exists; choose an empty GENIUS_OUTPUT_DIR." >&2; exit 1; }
+python3 Tools/check_silent.py
+python3 Tools/ship_guard.py check
+TMP_STAGE="$(mktemp -d "$OUT/.genius-build.XXXXXXXX")"
+trap 'rm -rf -- "$TMP_STAGE"' EXIT
 
 UNIVERSAL=0
 case "${1:-}" in
@@ -70,11 +80,18 @@ fi
 [[ -f "$PROJECT_DIR/Web/data/clues_fa.js" ]] || { echo "Web/data/clues_fa.js is missing" >&2; exit 1; }
 [[ -f "$PROJECT_DIR/Web/i18n.js" ]] || { echo "Web/i18n.js is missing" >&2; exit 1; }
 
-APP_BUNDLE="$PROJECT_DIR/dist/Genius Iranian Edition.app"
-rm -rf "$APP_BUNDLE"
+APP_BUNDLE="$TMP_STAGE/Genius Iranian Edition Silent Preview.app"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
 cp "$BIN_DIR/JeopardyApp" "$APP_BUNDLE/Contents/MacOS/JeopardyApp"
+# Swift's release debug map may contain the build machine's absolute paths.
+# Remove debugging symbols from the isolated copy before its final local signature.
+xcrun strip -S "$APP_BUNDLE/Contents/MacOS/JeopardyApp"
+python3 - "$APP_BUNDLE/Contents/MacOS/JeopardyApp" <<'PYVERIFY'
+import re,sys
+if re.search(rb'/(?:Users|Volumes)/', open(sys.argv[1],'rb').read()):
+    raise SystemExit('Build-machine path remains in the packaged executable')
+PYVERIFY
 chmod +x "$APP_BUNDLE/Contents/MacOS/JeopardyApp"
 
 printf "APPL????" > "$APP_BUNDLE/Contents/PkgInfo"
@@ -82,7 +99,7 @@ printf "APPL????" > "$APP_BUNDLE/Contents/PkgInfo"
 # The game, whole. `ShowSource` looks for `Web/index.html` in the bundle and
 # hands the directory to a webview with read access to exactly that folder —
 # so this tree is the app's entire content, and it is copied unmodified.
-ditto "$PROJECT_DIR/Web" "$APP_BUNDLE/Contents/Resources/Web"
+python3 Tools/ship_guard.py stage "$APP_BUNDLE/Contents/Resources/Web"
 
 cp "$PROJECT_DIR/App/Resources/AppIcon.icns" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 
@@ -96,10 +113,10 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleExecutable</key><string>JeopardyApp</string>
     <key>CFBundleIconFile</key><string>AppIcon.icns</string>
-    <key>CFBundleIdentifier</key><string>com.morad.jeopardy-iranian-edition</string>
+    <key>CFBundleIdentifier</key><string>com.morad.jeopardy-iranian-edition.silent-preview</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>Genius! Iranian Edition</string>
-    <key>CFBundleDisplayName</key><string>Genius! Iranian Edition</string>
+    <key>CFBundleName</key><string>Genius! Iranian Edition (Silent Preview)</string>
+    <key>CFBundleDisplayName</key><string>Genius! Iranian Edition (Silent Preview)</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleSignature</key><string>????</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
@@ -118,16 +135,8 @@ PLIST
 
 plutil -lint "$APP_BUNDLE/Contents/Info.plist"
 
-# Remove quarantine/provenance extended attributes before signing
-xattr -cr "$APP_BUNDLE" 2>/dev/null || true
-
 codesign --force --deep --sign - "$APP_BUNDLE"
 codesign --verify --deep --strict "$APP_BUNDLE"
-
-# Also place the bundle directly in the root directory for immediate user access
-rm -rf "$PROJECT_DIR/Genius Iranian Edition.app"
-cp -R "$APP_BUNDLE" "$PROJECT_DIR/Genius Iranian Edition.app"
-
-echo "Release build succeeded:"
-echo "  • Dist bundle: $APP_BUNDLE ($(du -sh "$APP_BUNDLE" | cut -f1))"
-echo "  • Root bundle: $PROJECT_DIR/Genius Iranian Edition.app ($(du -sh "$PROJECT_DIR/Genius Iranian Edition.app" | cut -f1))"
+python3 Tools/ship_guard.py compare "$APP_BUNDLE/Contents/Resources/Web"
+python3 Tools/ship_guard.py publish "$APP_BUNDLE" "$FINAL"
+echo "Verified ad-hoc local build (not notarized): $FINAL"

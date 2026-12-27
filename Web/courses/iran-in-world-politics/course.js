@@ -256,8 +256,11 @@
      and `document.documentElement` carries no `data-edition` to read. The boot
      always dispatches — `setEdition` compares against a null current — so the
      listener fires once during startup, before the first paint. */
+  var worn = false;
   function wear(id) {
     var mine = id === 'iran-in-world-politics';
+    if (!mine && !worn) return;
+    worn = mine;
     Object.keys(COURSE).forEach(function (lang) {
       var bag = BAGS[lang];
       var src = mine ? COURSE[lang] : ORIG[lang];
@@ -759,7 +762,7 @@
       window.HOST_VOICE = POOL;
       window.EDITION_SOUND = SOUND;
       window.HOST_PRECLUE = precue;
-    } else {
+    } else if (window.HOST_VOICE === POOL) {
       delete window.HOST_CUE_MAP;
       delete window.HOST_VOICE;
       delete window.EDITION_SOUND;
@@ -951,5 +954,10 @@
     if (clip) enqueue(clip);
   });
 
-  document.addEventListener('editionchange', function (e) { wear(e.detail.id); });
+  document.addEventListener('editionleave', function (e) {
+    if (e.detail && e.detail.id === 'iran-in-world-politics') wear('');
+  });
+  document.addEventListener('editionchange', function (e) {
+    if (e.detail && e.detail.id === 'iran-in-world-politics') wear('iran-in-world-politics');
+  });
 })();

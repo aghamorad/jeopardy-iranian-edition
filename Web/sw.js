@@ -27,8 +27,11 @@ var VERSION = (function () {
   return found ? decodeURIComponent(found[1]) : '0';
 })();
 
-var SW_REV = '20261128-genius-4';
-var CACHE = 'jeopardy-' + (VERSION.indexOf(SW_REV) !== -1 ? VERSION : VERSION + '-' + SW_REV);
+var SW_REV = '20261228-silent-preview-1';
+// CacheStorage is origin-wide: include the precise registration scope. Never
+// infer ownership from the old generic "jeopardy-" prefix.
+var PREFIX = 'genius-silent-preview:' + encodeURIComponent(self.registration.scope) + ':';
+var CACHE = PREFIX + VERSION + ':' + SW_REV;
 
 /* The page itself, for a request that arrives with no network at all. Everything
    else can lose and be fetched again; the shell cannot, because it is the thing
@@ -54,24 +57,25 @@ var ORIGIN = new URL(SCOPE).origin;
    down here, because a script tag added to the show is a file this has to hold, and
    a list kept in two places is a list that goes stale in one of them.
 
-   Nothing in here is allowed to fail the install. A file that will not come is not
-   worth a worker that will not start. */
+   The shell, scripts and styles must succeed before activation. Optional artwork
+   can still warm later without invalidating a working install. */
 
 function same(text, base) {
   if (!text || text.charAt(0) === '#') return null;
   if (/^data:|^blob:/i.test(text)) return null;
   try {
     var made = new URL(text, base || SCOPE);
-    return made.origin === ORIGIN ? made.href : null;
+    return made.href.startsWith(SCOPE) ? made.href : null;
   } catch (err) { return null; }
 }
 
-function keep(cache, url) {
+function keep(cache, url, required) {
   return fetch(url).then(function (response) {
     if (response && response.status === 200 && response.type === 'basic') {
       return cache.put(url, response);
     }
-  }).catch(function () {});
+    if (required) throw Error('Missing shell resource');
+  }).catch(function (error) {if (required) throw error;});
 }
 
 /* What the markup names, and which of those are stylesheets with pictures of
@@ -93,6 +97,10 @@ function named(html) {
 /* The door's backdrop, the lens map, the figure at the foot of the stage: named in
    a stylesheet and nowhere else, and all of them furniture of a screen a player is
    looking at while the network is still being decided. */
+function isHeavyBackdrop(url) {
+  return /stage-backdrop(?:-course)?\.png(?:[?#]|$)/i.test(url);
+}
+
 function wardrobe(cache, url) {
   return fetch(url).then(function (response) {
     return response && response.ok ? response.text() : '';
@@ -101,7 +109,10 @@ function wardrobe(cache, url) {
     var m, jobs = [];
     while ((m = art.exec(css))) {
       var made = same(m[1], url);
-      if (made) jobs.push(keep(cache, made));
+      /* Skip multi-MB stage backdrops during SW install so inactive courses do
+         not saturate initial boot; keep RTL/UI fonts and small UI masks ready
+         for freshly offline general, course and Persian screens. */
+      if (made && !isHeavyBackdrop(made)) jobs.push(keep(cache, made, false));
     }
     return Promise.all(jobs);
   }).catch(function () {});
@@ -110,15 +121,101 @@ function wardrobe(cache, url) {
 function precache() {
   return caches.open(CACHE).then(function (cache) {
     return fetch(SCOPE + 'index.html').then(function (response) {
-      return response && response.ok ? response.text() : '';
-    }).catch(function () { return ''; }).then(function (html) {
+      if (!response || !response.ok) throw Error('No offline shell');
+      return response.text();
+    }).then(function (html) {
+      if (!/<script\b[^>]*src=[\"\'](?:\.\/)?app\.js(?:[?\"\'])/i.test(html)) throw Error('Not the Genius shell');
       var kit = named(html);
-      var jobs = kit.files.map(function (url) { return keep(cache, url); });
-      return Promise.all(jobs.concat(kit.sheets.map(function (url) {
-        return wardrobe(cache, url);
-      })));
+      var core = kit.files.filter(function (url) {
+        return SHELL.includes(url) || /\.(?:js|css)(?:[?#]|$)/i.test(url);
+      });
+      var coreJobs = core.map(function (url) { return keep(cache, url, true); });
+      var sheetJobs = kit.sheets.map(function (url) { return wardrobe(cache, url); });
+      return Promise.all(coreJobs.concat(sheetJobs));
     });
   });
+}
+
+function isReusableMedia(url) {
+  return url.startsWith(SCOPE) && /\.(?:png|jpe?g|svg)(?:[?#]|$)/i.test(url);
+}
+
+var CARRY_CONCURRENCY = 4;
+
+function runBounded(items, limit, worker) {
+  var next = 0;
+  var hasErr = false;
+  var firstErr = null;
+  var count = Math.min(limit, items.length);
+  var lanes = [];
+  function runLane() {
+    if (hasErr || next >= items.length) return Promise.resolve();
+    var item = items[next++];
+    return Promise.resolve().then(function () {
+      return worker(item);
+    }).then(function () {
+      return runLane();
+    }, function (err) {
+      if (!hasErr) { hasErr = true; firstErr = err; }
+    });
+  }
+  for (var i = 0; i < count; i++) lanes.push(runLane());
+  return Promise.all(lanes).then(function () {
+    if (hasErr) throw firstErr;
+  });
+}
+
+function migrateOneCache(activeCache, name) {
+  return caches.open(name).then(function (oldCache) {
+    if (!oldCache || typeof oldCache.keys !== 'function' || typeof oldCache.match !== 'function') {
+      throw Error('Unreadable prior cache');
+    }
+    return oldCache.keys().then(function (reqs) {
+      if (!Array.isArray(reqs)) throw Error('Invalid prior cache key list');
+      var eligible = reqs.filter(function (req) {
+        var u = req && req.url ? req.url : String(req);
+        return isReusableMedia(u);
+      });
+      return runBounded(eligible, CARRY_CONCURRENCY, function (req) {
+        return activeCache.match(req).then(function (existing) {
+          if (existing && existing.status === 200) return;
+          return oldCache.match(req).then(function (resp) {
+            if (!resp) throw Error('Missing prior cache entry');
+            if (resp.status !== 200) return;
+            var copy = resp.clone ? resp.clone() : resp;
+            return Promise.resolve(activeCache.put(req, copy)).then(function () {
+              return activeCache.match(req);
+            }).then(function (verified) {
+              if (!verified || verified.status !== 200) throw Error('Unverified carry-forward entry');
+            });
+          });
+        });
+      });
+    });
+  }).then(function () {
+    return caches.delete(name);
+  }).catch(function () {
+    /* Leave prior cache intact on any read/quota/put/verify error so a later
+       activation can retry without losing previously cached media. */
+  });
+}
+
+function carryForwardAndPrune(staleNames) {
+  if (!staleNames.length) return Promise.resolve();
+  return caches.open(CACHE).then(function (activeCache) {
+    if (!activeCache || typeof activeCache.match !== 'function' || typeof activeCache.put !== 'function') return;
+    /* Refuse to delete any prior cache unless the replacement shell is actually
+       stored in CACHE. Carry-forward retains previously cached reusable media
+       only and does not imply full offline readiness for uncached backdrops. */
+    return activeCache.match(SCOPE + 'index.html').then(function (hasShell) {
+      if (!hasShell) return;
+      var chain = Promise.resolve();
+      staleNames.forEach(function (name) {
+        chain = chain.then(function () { return migrateOneCache(activeCache, name); });
+      });
+      return chain;
+    });
+  }).catch(function () {});
 }
 
 self.addEventListener('install', function (event) {
@@ -131,28 +228,10 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
-  event.waitUntil(
-    caches.keys()
-      .then(function (names) {
-        var stale = names.filter(function (name) { return name !== CACHE; });
-        return Promise.all(stale.map(function (name) { return caches.delete(name); }))
-          .then(function () { return stale.length > 0; });
-      })
-      .then(function (purgedOldCache) {
-        return self.clients.claim().then(function () { return purgedOldCache; });
-      })
-      .then(function (purgedOldCache) {
-        return self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-          .then(function (clients) {
-            clients.forEach(function (client) {
-              try { client.postMessage({ type: 'SW_UPDATED', cache: CACHE, purged: purgedOldCache }); } catch (e) {}
-              if (purgedOldCache && client.navigate) {
-                client.navigate(client.url).catch(function () {});
-              }
-            });
-          });
-      })
-  );
+  event.waitUntil(caches.keys().then(function (names) {
+    var stale = names.filter(function (n) { return n.startsWith(PREFIX) && n !== CACHE; });
+    return carryForwardAndPrune(stale);
+  }).then(function () { return self.clients.claim(); }));
 });
 
 /* The shell, whether the request named it or not — a `?ed=` link, a bare directory,
@@ -250,7 +329,13 @@ self.addEventListener('fetch', function (event) {
   /* Off-origin is somebody else's business and none of it is worth keeping: the
      release check on GitHub, the introductions server the online table needs. Both
      already fail without complaint, and neither should be answered from a cache. */
-  if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(SCOPE) || url.pathname === new URL('version.json', SCOPE).pathname) return;
 
+  // Never open, cache or retrieve a media request, even from a legacy client.
+  if (request.destination === 'audio' || request.destination === 'video' ||
+      /\.(?:m4a|mp3|wav|ogg|mp4|webm|aac|flac)$/i.test(url.pathname)) {
+    event.respondWith(Promise.resolve(new Response(null, {status:404})));
+    return;
+  }
   event.respondWith(serve(request));
 });
