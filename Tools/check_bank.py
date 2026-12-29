@@ -67,9 +67,8 @@ CORE_KEYS = [
     "id", "round", "value", "category", "difficulty", "options",
     "clue", "answer", "aliases", "correct", "correctLine", "wrongLine",
 ]
-# Provenance. The main bank carries all of these. A course bank is written from
-# a syllabus rather than one book, so `passage` and `period` are MAIN's own —
-# but `book`, `author` and `page` are the source line either way, and a course
+# Provenance. Private supporting passages stay in the archive; public play
+# rows still carry book, author and page. A course
 # carries them too (all 693 rows of the one course do). What is required where is
 # `check_citations`.
 PROVENANCE_KEYS = ["book", "page", "passage", "author", "period"]

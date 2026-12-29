@@ -36,6 +36,7 @@ cd "$(dirname "$0")"
 # label :: command
 STEPS=(
   "archive in step with play files :: python3 Tools/render_bank.py --check"
+  "public projection excludes private editorial evidence :: python3 Tools/test_render_privacy.py"
   "play bank, English and Persian :: python3 Tools/check_bank.py Web/data/clues.js --fa Web/data/clues_fa.js"
   "archive bank, English and Persian :: python3 Tools/check_bank.py QuestionBank/verified_clues.json --archive --fa QuestionBank/verified_clues_fa.json"
   "append-only parts ledger :: python3 Tools/check_parts.py"

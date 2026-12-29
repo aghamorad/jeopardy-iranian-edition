@@ -19,12 +19,13 @@ name: Publish to itch.io
 # `curl -L` in one shot rather than linked to.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Web/**"
-      - ".github/workflows/itch.yml"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Explicitly publish this game to the external channel"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -35,6 +36,7 @@ concurrency:
 
 jobs:
   publish:
+    if: ${{ inputs.publish == true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,8 +64,8 @@ jobs:
           node-version: "20"
 
       # Gate: a malformed bank or a broken handshake must not reach the store page.
-      - name: Check the build before publishing it
-        run: node Tools/check_web.js
+      - name: Check the release projection before publishing it
+        run: bash verify_release_projection.sh
 
       - name: Install butler
         run: |

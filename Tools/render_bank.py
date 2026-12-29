@@ -14,7 +14,7 @@ cannot pass unnoticed.
 
 The two shapes do not match and the play shape's key ORDER is load-bearing —
 `json.dumps` preserves insertion order and `Web/app.js` reads these by name, so
-the order below is the order the file has always had. The archive's field names
+the order below is the order the file has always had, with archive-only evidence intentionally omitted. The archive's field names
 are on the left, the play file's on the right.
 """
 
@@ -49,7 +49,6 @@ FIELDS = [
     ("author", "author"),
     ("page", "page"),
     ("period", "historical_period"),
-    ("passage", "supporting_passage"),
     ("correctLine", "host_reactions.correct_generic"),
     ("wrongLine", "host_reactions.wrong_generic"),
 ]
@@ -62,7 +61,8 @@ def archive_rows(path):
     exact serialization reproduces it byte for byte). We only read it here, so
     its shape does not matter — but anything that WRITES it must match it.
     """
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
     start = text.find("[")
     if start < 0:
         raise SystemExit("%s: no JSON array found" % path)

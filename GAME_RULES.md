@@ -44,13 +44,13 @@ Read, then buzz, then answer.
 
 | Window | Seconds | Constant |
 | --- | --- | --- |
-| Read, before buzzers open | 6 | `READ_SECONDS` |
+| Read, before buzzers open | 15 | `READ_SECONDS` |
 | Buzz, Single / Double | 20 / 12 | `BUZZ_SECONDS` |
 | Answer, once buzzed | 12 | `ANSWER_SECONDS` |
 | Pick a tile (round clock) | 20 | `BOARD_SECONDS` |
 | Final, per contestant | 30 | `FINAL_SECONDS` |
 
-A press before the buzzers open costs a 600 ms lockout (`PREMATURE_MS`), but the button
+A press before the buzzers open costs a 1,500 ms lockout from the time of the press (`EARLY_LOCKOUT_MS`), but the button
 stays live so the press is punished rather than swallowed.
 
 ## Scoring
@@ -84,8 +84,11 @@ within the existing answer clock. Robots and online guests use the same rulings.
 
 Every contestant wagers first, one at a time, using the same `maxWager` rule, zero
 allowed. Then each answers the same clue alone, thirty seconds each. Scores move by the
-wager. The answer, the explanation and the source are revealed only after the last
-contestant has answered. **The clue value does not double here**; the wager is the whole
+wager. On a shared display, earlier Final write-ins are masked and each seat sees a neutral
+receipt. Until the last answer is locked, no answer, score movement, correct-option
+highlight or verdict sound is shown; the guest snapshot follows the same rule.
+All wagers settle exactly once, and the answer, source and individual score changes
+are shown together after the last contestant answers. **The clue value does not double here**; the wager is the whole
 stake. Nothing prevents a contestant on or below zero from wagering and going further
 negative.
 

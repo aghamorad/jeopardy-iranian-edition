@@ -1,0 +1,1693 @@
+{
+  "source_audited_commit": "a80cf7e67d32ce1656d520b32ab58104fb28c7e2",
+  "asset_count": 281,
+  "byte_count": 29440939,
+  "assets": {
+    "Web/assets/audio/armed.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a127b2431988913d3fdbc6649be77e8172bf70da",
+      "bytes": 9146
+    },
+    "Web/assets/audio/buzz.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0bd51cc02bcde4bf56fc99bdb594f3b020809c26",
+      "bytes": 9139
+    },
+    "Web/assets/audio/correct.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "83336110522b1b56babe649d5f4178150fb04239",
+      "bytes": 12807
+    },
+    "Web/assets/audio/final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "471de61f8786cc413e301eddc60c06dbbebc0348",
+      "bytes": 332213
+    },
+    "Web/assets/audio/incorrect.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b2c3e2a9b8932175e8d93a7e8db9b1ad7de03d79",
+      "bytes": 11161
+    },
+    "Web/assets/audio/join.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ce10707a75061f6602e0214f8320459f706f56b7",
+      "bytes": 19392
+    },
+    "Web/assets/audio/menu_theme.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c917e0650bea7736b8959911b550897ee837cbea",
+      "bytes": 776998
+    },
+    "Web/assets/audio/round1_bumper.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b8a8d41753ec30f6d84d60953dca8300614ae8f6",
+      "bytes": 53472
+    },
+    "Web/assets/audio/round2_bumper.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1c3230c8e1e144cf45340702c1d6669b74d0118c",
+      "bytes": 140630
+    },
+    "Web/assets/audio/select.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "32fd588790cc9cc5178f0dbfba8f597390c44e2c",
+      "bytes": 9327
+    },
+    "Web/assets/audio/splash_underscore.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0ebfdb31021ce64d177d88f4d771941aa63ed892",
+      "bytes": 582525
+    },
+    "Web/assets/audio/tannaz_correct.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "30fd3e35e5d980187486b61d3b261da59802e5d8",
+      "bytes": 46135
+    },
+    "Web/assets/audio/tannaz_correct.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4cb28472b077da60bbb2ec4c5934fa24e1cbddf3",
+      "bytes": 46124
+    },
+    "Web/assets/audio/tannaz_final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "79c496fbdd25f75a571a35e4dcd779809062706b",
+      "bytes": 55578
+    },
+    "Web/assets/audio/tannaz_final.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b4e1f2a6a72814b471969faaa63f2d7231e148d7",
+      "bytes": 55724
+    },
+    "Web/assets/audio/tannaz_opening_challenge.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9607b196bdd2b55f57ad0a9c75434d73bb692ff0",
+      "bytes": 209407
+    },
+    "Web/assets/audio/tannaz_opening_challenge.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a3d57c76df72da5efabfd8b430c0cdcafd89bbeb",
+      "bytes": 207788
+    },
+    "Web/assets/audio/tannaz_right_01_well_look_at_you.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6df3e2bc638d1fd766d5edf8c5e65e5ab7b5ed8f",
+      "bytes": 41362
+    },
+    "Web/assets/audio/tannaz_right_01_well_look_at_you.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6633dbd408f27f8f84d3ac64d74f7a8fe849c246",
+      "bytes": 39936
+    },
+    "Web/assets/audio/tannaz_right_02_try_not_to_become_unbearable.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7d4a78d75bbd207b53ea0a4bb0dee961e1c14e92",
+      "bytes": 40391
+    },
+    "Web/assets/audio/tannaz_right_02_try_not_to_become_unbearable.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f596997ed2f421a0960af5e444c9e4abae71a0be",
+      "bytes": 39168
+    },
+    "Web/assets/audio/tannaz_right_03_mashallah_an_actual_fact.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4a64c20cf41ac7eea21ff6b406620409a4371ebc",
+      "bytes": 33572
+    },
+    "Web/assets/audio/tannaz_right_03_mashallah_an_actual_fact.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1ba19fd0db3a7ecf60735977adebaddf989f8e33",
+      "bytes": 32640
+    },
+    "Web/assets/audio/tannaz_right_04_confidence_matched_the_answer.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a50b349528dcbe6fea6a3a2a3487cffc53b4fcfb",
+      "bytes": 53122
+    },
+    "Web/assets/audio/tannaz_right_04_confidence_matched_the_answer.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "70c26622734f35743c5299946849c2ff8db1dcdf",
+      "bytes": 51456
+    },
+    "Web/assets/audio/tannaz_right_05_please_remain_humble.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "18d029221aa0578d1f9ad402429040ea7276c37d",
+      "bytes": 56709
+    },
+    "Web/assets/audio/tannaz_right_05_please_remain_humble.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "cb94d4b0e8efc30842ba4868eec40cd45c8a327b",
+      "bytes": 54912
+    },
+    "Web/assets/audio/tannaz_right_06_actual_knowledge_how_refreshing.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "606bd8c1c70300609e52174b12140424df43511b",
+      "bytes": 46196
+    },
+    "Web/assets/audio/tannaz_right_06_actual_knowledge_how_refreshing.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "66a1485b352ee6b5838dc8a259da7a610b5501b3",
+      "bytes": 44544
+    },
+    "Web/assets/audio/tannaz_right_07_tell_your_uncle.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "955a0e5d89faafbb8052f5ff39017a083b75b9f8",
+      "bytes": 45865
+    },
+    "Web/assets/audio/tannaz_right_07_tell_your_uncle.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4bed011b173f9b4690e89d542153d71c517b4f79",
+      "bytes": 44544
+    },
+    "Web/assets/audio/tannaz_right_08_tehran_survives_another_round.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4a17305f54d6dff8b1da024c834cd7fb7b5ae53d",
+      "bytes": 40542
+    },
+    "Web/assets/audio/tannaz_right_08_tehran_survives_another_round.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0e61d096bfb7c03d3a9d06a43469111be62d1f2b",
+      "bytes": 39168
+    },
+    "Web/assets/audio/tannaz_right_09_annoyingly_good.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e74038b1cd14982815d0f3a82983997f7f55c38e",
+      "bytes": 37711
+    },
+    "Web/assets/audio/tannaz_right_09_annoyingly_good.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7ca7be6c976c43f5fa6a6daae817830363ef774",
+      "bytes": 36864
+    },
+    "Web/assets/audio/tannaz_right_10_i_hate_how_pleased_you_look.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "91cdc1379dee5fc624e11dbf858b819665763eb9",
+      "bytes": 38486
+    },
+    "Web/assets/audio/tannaz_right_10_i_hate_how_pleased_you_look.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fce6ee5821b8eb2b88b854a21d2f88ee73e79796",
+      "bytes": 37632
+    },
+    "Web/assets/audio/tannaz_right_11_not_just_opinions_after_all.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "664cab4220709fedd140aa5ab72438b6262aece3",
+      "bytes": 43333
+    },
+    "Web/assets/audio/tannaz_right_11_not_just_opinions_after_all.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6cdde993b2e86134a94c64d8ea7e91d0c5fcb064",
+      "bytes": 42240
+    },
+    "Web/assets/audio/tannaz_right_12_unfortunately_youre_right.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6ae3deb8c45bb9fd210ab074e59bbbc7a870b4d4",
+      "bytes": 33463
+    },
+    "Web/assets/audio/tannaz_right_12_unfortunately_youre_right.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b87aabce743d9b08dd9d61ebe995d3a420a579c0",
+      "bytes": 31872
+    },
+    "Web/assets/audio/tannaz_right_13_dont_get_used_to_this_feeling.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5b5c53cd20478bb03a22a19aa33c7fce213c9fcf",
+      "bytes": 41537
+    },
+    "Web/assets/audio/tannaz_right_13_dont_get_used_to_this_feeling.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d6b3dd2245bfef700dab799a386bb27ac202544a",
+      "bytes": 40320
+    },
+    "Web/assets/audio/tannaz_right_14_four_thousand_years_finally_correct.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5813b6cad74c0127176815ba0acb00266f83b0ae",
+      "bytes": 68066
+    },
+    "Web/assets/audio/tannaz_right_14_four_thousand_years_finally_correct.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "12dea0ec7710a336330d85431c00a2792fe90a2b",
+      "bytes": 66816
+    },
+    "Web/assets/audio/tannaz_right_15_try_not_to_explain_it_to_everyone.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d4c07c36a065304d5360bce4779d394869ae411f",
+      "bytes": 48539
+    },
+    "Web/assets/audio/tannaz_right_15_try_not_to_explain_it_to_everyone.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "8563047bba53d5b9a3aa20cdd22aafe991680484",
+      "bytes": 47232
+    },
+    "Web/assets/audio/tannaz_right_16_you_may_be_smug_for_five_seconds.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6cc5db7c63e5880a61c785bb8167444b6f785fb6",
+      "bytes": 49267
+    },
+    "Web/assets/audio/tannaz_right_16_you_may_be_smug_for_five_seconds.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "31efc0966223602e9fcbaf302b6de268472c11f9",
+      "bytes": 47616
+    },
+    "Web/assets/audio/tannaz_wager.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7b7c579f45013685966fc36425b6afde69b5ca1",
+      "bytes": 75207
+    },
+    "Web/assets/audio/tannaz_wager.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2b3416b1594f0476b38a84c007930a6893859831",
+      "bytes": 74924
+    },
+    "Web/assets/audio/tannaz_wrong_01_mashallah_the_confidence.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "282725b936011bfa953740fb396d2dc4c47cf669",
+      "bytes": 27836
+    },
+    "Web/assets/audio/tannaz_wrong_01_mashallah_the_confidence.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b13c96014b2686c910f002a08ee7422370d73067",
+      "bytes": 26880
+    },
+    "Web/assets/audio/tannaz_wrong_02_very_iranian_of_you.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a4ececdbf33a1b2cd023ad16dab40992b7b402cd",
+      "bytes": 57120
+    },
+    "Web/assets/audio/tannaz_wrong_02_very_iranian_of_you.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "362271f3ebcee2f20d90f2303fbab8e137200f1c",
+      "bytes": 55296
+    },
+    "Web/assets/audio/tannaz_wrong_03_no_facts_full_confidence.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "628badc840341e8dd51bd4e2afc571d8b55e8be4",
+      "bytes": 39310
+    },
+    "Web/assets/audio/tannaz_wrong_03_no_facts_full_confidence.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d2972cf7ff2a48cace5f1d0cd0e62c8addb5ed6e",
+      "bytes": 37632
+    },
+    "Web/assets/audio/tannaz_wrong_04_dinner_party.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "962f3ef29668cc61149399cf006b4c3272da6b41",
+      "bytes": 50060
+    },
+    "Web/assets/audio/tannaz_wrong_04_dinner_party.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ea76e1b0c5e5559f852a578448b279884f429c37",
+      "bytes": 49152
+    },
+    "Web/assets/audio/tannaz_wrong_05_family_whatsapp.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "72441c9df8e99286709acab1ecddf2f9abc372af",
+      "bytes": 61399
+    },
+    "Web/assets/audio/tannaz_wrong_05_family_whatsapp.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0cdc8b8cf1e2ef4636ef6bf64b002cb063aa606b",
+      "bytes": 59520
+    },
+    "Web/assets/audio/tannaz_wrong_06_source_your_uncle.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7854a16b2c28fd6337932ebb4aef8d9ba86372ed",
+      "bytes": 29716
+    },
+    "Web/assets/audio/tannaz_wrong_06_source_your_uncle.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5664437c0f133746a9b53aaf6706338f5ba07563",
+      "bytes": 28032
+    },
+    "Web/assets/audio/tannaz_wrong_07_iranian_method.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fe4be772b4421201af0d7780377f634c90388a89",
+      "bytes": 53408
+    },
+    "Web/assets/audio/tannaz_wrong_07_iranian_method.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "dbbfc54fe2cb05c3e302017f8d763aba7b9c928a",
+      "bytes": 51456
+    },
+    "Web/assets/audio/tannaz_wrong_08_mashallah_you_have_opinions.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "af54da84eec57305cfd0a8e12d48952fe5205c65",
+      "bytes": 51668
+    },
+    "Web/assets/audio/tannaz_wrong_08_mashallah_you_have_opinions.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f019005193678914e3b91de97370767ac7d8ae6c",
+      "bytes": 50688
+    },
+    "Web/assets/audio/tannaz_wrong_09_tehran_taxi_driver.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "df5df9cde27ddb8218c976dcd1335925932de824",
+      "bytes": 71092
+    },
+    "Web/assets/audio/tannaz_wrong_09_tehran_taxi_driver.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "887f0e62dffb6f5ce2948b3c7d91bd4840513ed0",
+      "bytes": 69888
+    },
+    "Web/assets/audio/tannaz_wrong_10_iranian_uncle_nodding.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "141213a83d32349cf5ee179e8ebf7014b20242dd",
+      "bytes": 58147
+    },
+    "Web/assets/audio/tannaz_wrong_10_iranian_uncle_nodding.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1e247e55e713f4abe4e9cc35367b736bbf7c6a34",
+      "bytes": 56448
+    },
+    "Web/assets/audio/tannaz_wrong_11_national_tradition.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "830b0a418764a80429c9798bc4c6d195f81589b5",
+      "bytes": 68261
+    },
+    "Web/assets/audio/tannaz_wrong_11_national_tradition.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3f6c7a7581aa55185b0f96439a1f62d5bfe094b7",
+      "bytes": 66048
+    },
+    "Web/assets/audio/tannaz_wrong_12_world_class_confidence.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d23ee825fbfe8fcf3896c772651cd284940821a7",
+      "bytes": 48865
+    },
+    "Web/assets/audio/tannaz_wrong_12_world_class_confidence.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2bec3547f30533018b7ba5703ca20ac6b68c52f9",
+      "bytes": 47232
+    },
+    "Web/assets/audio/tannaz_wrong_13_four_thousand_years.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9581a0454cf3265f2dff7ff205ce89a7f2198bbb",
+      "bytes": 62749
+    },
+    "Web/assets/audio/tannaz_wrong_13_four_thousand_years.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "37d8f6af7a2e4ac908b66a9016ed0455b3b8f5e7",
+      "bytes": 61440
+    },
+    "Web/assets/audio/tannaz_wrong_14_cyrus_the_great.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "829bd0d83e2416fa643d1dba1cc091e777612d45",
+      "bytes": 41259
+    },
+    "Web/assets/audio/tannaz_wrong_14_cyrus_the_great.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b55488247df286c7a0231443d6b3a94ed8d67b52",
+      "bytes": 39936
+    },
+    "Web/assets/audio/tannaz_wrong_15_dinner_fact.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "bf2d1f9bbb339c97cb05d294794f5d43aedc3360",
+      "bytes": 55151
+    },
+    "Web/assets/audio/tannaz_wrong_15_dinner_fact.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "aee084cfdadd2501003cab63f1ab7c724bc0235a",
+      "bytes": 53376
+    },
+    "Web/assets/audio/tannaz_wrong_16_explain_it_loudly.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "43035701b4b42f307c8909dc1dbce468b0787649",
+      "bytes": 54487
+    },
+    "Web/assets/audio/tannaz_wrong_16_explain_it_loudly.mp3": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3f3b85e99de354ee72670775f958a0c8a8338fce",
+      "bytes": 52992
+    },
+    "Web/assets/audio/thinking_loop.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "95740ac0e6a82a533d1ba07157926c698ce9e532",
+      "bytes": 350536
+    },
+    "Web/assets/audio/wager.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "352404fbb46808acf86906aa318a4a69eb96eb67",
+      "bytes": 62157
+    },
+    "Web/assets/audio/winner.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6ba86123a53cd0067e5d6c11a51661906b23ca11",
+      "bytes": 100969
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_correct.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7c7f882a48627e0e907f50aaf0300a045a3cddd4",
+      "bytes": 30106
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_daily_double.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3ce9ececf94d1545d3a093b4230ba7d18d837df1",
+      "bytes": 135668
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "baaccc70b9463d972c7c2da83b066a7d64eba40c",
+      "bytes": 492285
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_lock_in.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f9e8ea17405f3e55fae6018ea8fed547261f7373",
+      "bytes": 12788
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_splash.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9f32b91f243ec5788fa62ddfe9b285280bc8795b",
+      "bytes": 170594
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_theme.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3f199156147adf1f0b9e229bdd5227a827b99949",
+      "bytes": 1296870
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_thinking.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "45c7b367dc69c352ab32f14cb780e452a7849114",
+      "bytes": 499354
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/course_wrong.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2505a682c476597cc7cdae218f4c299501f232f0",
+      "bytes": 28509
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_01_professor_welcome.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "746de842fc403281af16e0f1ead8187f10272b00",
+      "bytes": 282283
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_02_start_game.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7e734ad57ef1dd2b610a2393f1211ae7d97c1353",
+      "bytes": 35712
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_03_choose_topic.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0ead0e0c1cef4f52a2dba8b6eb2ce084bbeaca40",
+      "bytes": 37176
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_04_correct_annoyingly_so.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "bd66d2367bdd1556b119f47d3df75e294061d8ca",
+      "bytes": 32247
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_05_correct_surprised.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4e0abc29d474db311eb26ae4b7e721f1304a0b30",
+      "bytes": 59878
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_06_wrong_confident.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "12790aa7ac25267cb803fb3aac44a5aab9cbb216",
+      "bytes": 55138
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_07_wrong_reading.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "79004a5653250f7c542ed0579c77f19a17d67736",
+      "bytes": 61365
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_08_timeout.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a70fd58b2a6639efb1bb0489f331b934e2a8e197",
+      "bytes": 43345
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_09_close_call.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9b2fe8386f08f6fdf3f93221741e543e391320d2",
+      "bytes": 46738
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_10_three_in_a_row.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "cdf31d7ffeafe12411627fbb5d9a677fb17c655b",
+      "bytes": 59155
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_11_comeback.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5c084726319f22bbb970a68cc09bc97a668c4aa5",
+      "bytes": 46001
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_12_daily_double.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "8275d41276f57ea7913711a46e653b394b3efd55",
+      "bytes": 58219
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_13_final_jeopardy.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "429c5a764f91775af17fdf6dc153bcfcf8a8b805",
+      "bytes": 65879
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_14_topic_revolution.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "56af7e7cd1242efa75847ff06d14caa7a99b9367",
+      "bytes": 96551
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_15_topic_iran_iraq_war.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e784b0786ebce1020efdbcbd2b325cbc0a54796f",
+      "bytes": 97909
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_16_topic_factional_politics.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a6fe9c5e2d130fd84980ff4f641816d1fa976d54",
+      "bytes": 93476
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_17_topic_irgc_political_economy.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "efb7c8773f510db210516225e99587f31cf1bab0",
+      "bytes": 105743
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_18_topic_foreign_policy.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6b712f4fb795e09f17dd4c7748400eebf00d4b57",
+      "bytes": 124266
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_19_topic_axis_of_resistance.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "467219a7e12e7cb75a100dddfcb6408557d5bcbd",
+      "bytes": 126710
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_20_topic_sanctions.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "52a63dc2f9cf060ed930170daa53b44f9b4a35f0",
+      "bytes": 122265
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_21_topic_gender_politics.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "336024cd13eaa3fe108458cceaed95e0c242f7a6",
+      "bytes": 116729
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_22_topic_minorities.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0e2561034e4cf07444e5843cf3256f1006e539f2",
+      "bytes": 104146
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_23_topic_iran_at_war.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "14b7bd50003d42e9d4eb874ecb778b72e0687271",
+      "bytes": 130404
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_24_score_lead.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "424e57a023de46c34fdda858bbcc68dcfce2a986",
+      "bytes": 69844
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_25_game_win.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3680376d94b9460be6540c98f4fc95c311acc41e",
+      "bytes": 62937
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_26_game_loss.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e7e857c58ebaed082ed317e1181a285a2a55055b",
+      "bytes": 66087
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_27_class_dismissed.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9097e1d7507e0e3ee5744ddc50d8cfd30a948ca7",
+      "bytes": 85283
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_28_note_right_1.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "dee622b954829df489eceeb26c5af5e2588c32a5",
+      "bytes": 54417
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_29_note_right_2.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "846b108e7a5c93015e842e5a1b7eafa76c52589c",
+      "bytes": 53921
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_30_note_right_3.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0d3b78cedade39f7b022886a3ebf0fbff562eba1",
+      "bytes": 65119
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_31_note_wrong_1.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6a31abec60752c3758a4dcd0b695cd5de840f42b",
+      "bytes": 62201
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_32_note_wrong_2.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a2a25d99a45faa4e02723f5bc04736a4d99bc349",
+      "bytes": 60265
+    },
+    "Web/courses/iran-in-world-politics/assets/audio/eskandar_33_note_wrong_3.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fd08a71767f78d8868f3a4d39095bc7928980ecc",
+      "bytes": 63290
+    },
+    "Web/courses/pahlavis/assets/audio/course_correct.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "506b3ab0eddedb32bc16bcc3d02668a000d64c61",
+      "bytes": 18567
+    },
+    "Web/courses/pahlavis/assets/audio/course_daily_double.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "56b00965352fa46b22a9618f2fa54925d57318e7",
+      "bytes": 101915
+    },
+    "Web/courses/pahlavis/assets/audio/course_final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fca224edb541898185470aee364b294b3b847336",
+      "bytes": 639524
+    },
+    "Web/courses/pahlavis/assets/audio/course_lock_in.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "07eae4314e942015cf14b379ebb27fd4ea8779ec",
+      "bytes": 8915
+    },
+    "Web/courses/pahlavis/assets/audio/course_select.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9625ac63b576e32541e0366d169b2d15ac6fdca5",
+      "bytes": 16277
+    },
+    "Web/courses/pahlavis/assets/audio/course_splash.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9da3bca3b13a980908f6e10f75d8c1d4aa355a75",
+      "bytes": 269218
+    },
+    "Web/courses/pahlavis/assets/audio/course_theme.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a0d7da64f55c7aa2fe7155b729d64af3abf411e6",
+      "bytes": 956356
+    },
+    "Web/courses/pahlavis/assets/audio/course_thinking.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "19ee241be7ea2aca1bf3a9bd28ef721db8bb1511",
+      "bytes": 466907
+    },
+    "Web/courses/pahlavis/assets/audio/course_wrong.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "512f5b5b2f56b6520522d77127ffb374914e9cc1",
+      "bytes": 22499
+    },
+    "Web/courses/pahlavis/assets/audio/host_line_placeholder.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3f4e10b92193b68914558db27ef8e9b11a9139db",
+      "bytes": 4990
+    },
+    "Web/courses/pahlavis/assets/audio/host_scene_placeholder.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7635b684ed935f8295d4b6e377bead9d3ab106b0",
+      "bytes": 6436
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week1_1921_coup.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "640fbedf8df754df76d3670e2cba2cced65cd1c8",
+      "bytes": 372222
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week2_reza_shah.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "84758b209bb2255697250269a8abaeec91360db8",
+      "bytes": 387202
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week3_allied_occupation.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3dd95513df05ea2cdb30d571d266e8089210a066",
+      "bytes": 351155
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week4_mossadegh_oil.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0cb2adb09b70ffb3a806d3cb161d66339c5a153e",
+      "bytes": 417344
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week5_white_revolution.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a27d57291a8dfab7e5b2cb5b37ea2b92976f4368",
+      "bytes": 425092
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week6_the_left.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "eeac7d6b21d078e55340476f0737fbc44297ffca",
+      "bytes": 394982
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week7_gender_modernity.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1e637aaceda1730aa9d95598816a00c43bab962c",
+      "bytes": 375808
+    },
+    "Web/courses/pahlavis/assets/audio/pahlavi_week8_cold_war.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f5ca67cf233576927183a67823cc71e9aca63a6e",
+      "bytes": 435000
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_13_final_jeopardy.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "65f4ef86b33ffacd40149e1274718c1b3e498245",
+      "bytes": 82539
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_comeback.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "533814b7dcb48a5ae3ca3afc8ab97f4aae248b7a",
+      "bytes": 58001
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b42ec1efa5af60182b4e0c402c713e7d4498cc38",
+      "bytes": 76735
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_handover.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d758e938f16c113c22ffefe43307c45be581c314",
+      "bytes": 37070
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_lead.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c09c0407e4bededb52eba33e0343c3f1d8ade6e4",
+      "bytes": 60476
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_leave.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c0f7b991831d289c42f9fe0cbf735393e6ea5941",
+      "bytes": 78668
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_lockout.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "624b24d9a8cd9710b0bc8279c9c1a1b1e6fed2c8",
+      "bytes": 69426
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_loss.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f04d89314d73fb336724cb145633257a043f7607",
+      "bytes": 62298
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_01_do_not_look_pleased.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b13ea6ad44d49ce78e0ddd79aacf3d16fc2e5a56",
+      "bytes": 51125
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_02_somebody_did_the_reading.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1d9afaf5bf59fb4bfee5a34d457f730303bbcf89",
+      "bytes": 23334
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_03_one_is_almost_impressed.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b84deb501c926f0922a23d7a5049cd8118082ab5",
+      "bytes": 44804
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_04_a_stopped_clock.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "88e436994fd752860b5e106552185df9d20f2fb3",
+      "bytes": 46478
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_05_mark_that_down_grudgingly.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b90e3a11f5c378f734c68ee29f6923d7e7a712be",
+      "bytes": 38095
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_06_a_mind_in_there.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d4076d4077ecb20b92f65cc45e71759bb9f25067",
+      "bytes": 41402
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_07_also_the_easy_one.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6ea77cd8e847e71b1559b67c2110301d2ca8cc54",
+      "bytes": 44003
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_08_stop_fidgeting.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "141c36e6b7dc42fb36ef1e677c081f80e923d6dd",
+      "bytes": 46235
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_09_a_book_singular.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a834d5d2876d1db272d64d178016e16331967f3f",
+      "bytes": 44204
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_10_a_long_way_up.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5fde01873bd7f349365e5e3c4230f5f1a38beb2c",
+      "bytes": 61343
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_11_too_much_confidence.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "08cf422a23dc909ab7f2f81437209d2b33b2cbe8",
+      "bytes": 76845
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_12_i_had_money_on_it.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c04b49edc1552270e6a4c9b79c0b8b1ffb7aa112",
+      "bytes": 38669
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_13_shall_i_get_you_a_sherry.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "222d1d53a8b1c5eee46c01472fa4680bba6985b9",
+      "bytes": 28110
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_14_your_tutor_would_be_surprised.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1c493402980f76e3c0427ecaa50bd8758fe41f52",
+      "bytes": 40629
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_15_right_occasionally.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7ca7c894a06885c4af1573312586e1d54a4caa91",
+      "bytes": 46652
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_right_16_it_rarely_visits.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a6c3d2be4b8978a9dc45c4de9392443f094b0ac2",
+      "bytes": 51401
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_start_double.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ca2e14e0fede644bb24b6ae0459ac9fd31babd41",
+      "bytes": 94359
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_start_single.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "32a3148f9e39917fd19c049760dfe93d58e8123b",
+      "bytes": 57150
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_streak.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a046c7df09c3eb765181c7270a82cd83ec826415",
+      "bytes": 37487
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_timeout.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0702ee3acb8fd227eeda99c3667faa2d3ed213cd",
+      "bytes": 54087
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wager.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f75efe231ddce889479b188ee499898e34cc4810",
+      "bytes": 63317
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week1_1921_coup.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5698bce035e3ec464127435f91fac6666477fbab",
+      "bytes": 123356
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week2_reza_shah.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a116315f25dcb17ee2e74ef6d19c9c9e6b710e5a",
+      "bytes": 120030
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week3_allied_occupation.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "8f362147c9697aa40cb71b63fad83160fa97c699",
+      "bytes": 126766
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week4_mossadegh_oil.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "618ef16d3f1711f830d246f0b51705671761fcc5",
+      "bytes": 127809
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week5_white_revolution.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "11e39e4ada00720b6529fea570bc650c38c7bb66",
+      "bytes": 111711
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week6_the_left.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6eab1d892401c3204350a0cd153937d1aa9b8819",
+      "bytes": 142056
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week7_gender_modernity.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b8a9043cb6354c214382b8ac51334f2fc4af60d5",
+      "bytes": 130976
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_week8_cold_war.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c4f77519793a3687524f1519fe56c5de58721576",
+      "bytes": 102644
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_welcome.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f3c2e083df57ae587e1f3587fa4fe4476c444471",
+      "bytes": 231106
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_win.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c0ae3fd6e044d3b9c95f0251ef2c833afa6dd445",
+      "bytes": 70472
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_01_said_with_conviction.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "25cc820d9b1ef5aa0502df023313764d7a9342a8",
+      "bytes": 57203
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_02_one_admires_the_certainty.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "8922e0efd419dfae2c266fccddfe6d75eebe9b59",
+      "bytes": 48349
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_03_so_very_sure.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fa80cfc19824005a7f38ccc3b0c6f129d0d3d768",
+      "bytes": 39259
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_04_considered_reading.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ed64bdb61e465755f42b56cfa96c1544939baf6f",
+      "bytes": 42627
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_05_not_history_a_mood.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a175e2a03cd3ec29ebd72c920135f89dad8fbd42",
+      "bytes": 40939
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_06_confidently_though.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3aa55d58b31a030c2160788195d9d051f26f0ad2",
+      "bytes": 48896
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_07_oh_dear_no.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "be198e6ee620293cdb6376d9092c6c994388c7fb",
+      "bytes": 25331
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_08_your_seminar_group.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c9317fa73fe1ba0c240b6ea62f5fc32c1266a76c",
+      "bytes": 44710
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_09_never_been_given.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1bd587b0666209fe168299514ae38a3741a478ec",
+      "bytes": 65458
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_10_hereditary.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7cda350382571683483cdf5816c3521afe58cdb3",
+      "bytes": 56637
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_11_sit_with_it.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "578495101227b9ebc960df75ca6647615036f805",
+      "bytes": 38348
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_12_pretend_we_did_not_hear.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9c9be325ade39c38592964c338f899972d04f6be",
+      "bytes": 32531
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_13_bold_baseless_and_brisk.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a2ae4ef4bf7d540c97694ca9d8bcbdc947aa6b7d",
+      "bytes": 66723
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_14_a_publisher_is_weeping.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ee4a54875c0340075d205792fda97c8f9a77be07",
+      "bytes": 37826
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_15_hoped_you_would_surprise_me.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "eb2b2ee14b2762b6633fcd506d5d6ca08101b709",
+      "bytes": 48976
+    },
+    "Web/courses/pahlavis/assets/audio/stephanie_pahlavis_wrong_16_do_not_explain_it.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e276a3bd6114be6f6f5aebd1094fe42c55d11df0",
+      "bytes": 56978
+    },
+    "Web/courses/qajars/assets/audio/course_correct.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0f71810088cddcc964c099df6391f04c5f940b39",
+      "bytes": 19742
+    },
+    "Web/courses/qajars/assets/audio/course_daily_double.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d4a73195b2dbd5115d3080494171c8126d87895e",
+      "bytes": 94779
+    },
+    "Web/courses/qajars/assets/audio/course_final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "480e574b132bea186ce4fa83387c0bf76f27dcef",
+      "bytes": 496685
+    },
+    "Web/courses/qajars/assets/audio/course_lock_in.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ec5c7729e13a953e13ca8f27c2885c12792f844b",
+      "bytes": 10895
+    },
+    "Web/courses/qajars/assets/audio/course_select.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "76d34c2a0fb07050bdf16bf5ffcf79a9172b4087",
+      "bytes": 10134
+    },
+    "Web/courses/qajars/assets/audio/course_splash.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0aa8bbfcfdb685760f23754d5cebfbb3fc7a3303",
+      "bytes": 1142704
+    },
+    "Web/courses/qajars/assets/audio/course_theme.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2c31cb78ef49ad75a3bcc1b0fa4e5af8f5734044",
+      "bytes": 1059686
+    },
+    "Web/courses/qajars/assets/audio/course_thinking.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b6df08cce71d05301ea465d55a9088dedd496105",
+      "bytes": 494708
+    },
+    "Web/courses/qajars/assets/audio/course_winner.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "cd0cd85d8893f39d4674eb4ade2d26513141532b",
+      "bytes": 306818
+    },
+    "Web/courses/qajars/assets/audio/course_wrong.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "7439d5986b0d4961adc9d71f93032a722ba5cc9c",
+      "bytes": 22687
+    },
+    "Web/courses/qajars/assets/audio/host_line_placeholder.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a02baedeeb67f411722c8d86af549186251f66f3",
+      "bytes": 4990
+    },
+    "Web/courses/qajars/assets/audio/host_scene_placeholder.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "079c5736238411606ebe3be98b944cabc4467d58",
+      "bytes": 6436
+    },
+    "Web/courses/qajars/assets/audio/qajar_board_reveal.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "43d91e290a020abe496e944f8e687a95ba0140e5",
+      "bytes": 45964
+    },
+    "Web/courses/qajars/assets/audio/qajar_clue_reveal.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ec56ba8999b15b8324dc18cc603eefc728c13e2f",
+      "bytes": 21414
+    },
+    "Web/courses/qajars/assets/audio/qajar_countdown.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "64cf9486e646d79f9e82d7cd8ef9074fa6774a56",
+      "bytes": 78158
+    },
+    "Web/courses/qajars/assets/audio/qajar_end_round.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "81266dd91be61475014fd213515af8d4f3915d76",
+      "bytes": 125572
+    },
+    "Web/courses/qajars/assets/audio/qajar_thinking_hard.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "051a9c4cbf81d8382dd358800ad198b47deb1a84",
+      "bytes": 496810
+    },
+    "Web/courses/qajars/assets/audio/qajar_week1_russo_iranian_wars.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "38b4b9f5bfc7569e7ff55730dc3df4df377c7067",
+      "bytes": 83327
+    },
+    "Web/courses/qajars/assets/audio/qajar_week2_ulama_authority.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d22909f993d44bde6bd9e7a5baee70df8b6321da",
+      "bytes": 93096
+    },
+    "Web/courses/qajars/assets/audio/qajar_week3_army_reform.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "369c1fcbb476564b867770615dc92163f01c88c4",
+      "bytes": 73160
+    },
+    "Web/courses/qajars/assets/audio/qajar_week4_reformist_thought.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "29bdeec72577753363e092d7a2680531142fbbf8",
+      "bytes": 84029
+    },
+    "Web/courses/qajars/assets/audio/qajar_week5_tobacco_protest.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d53b445b951c68e0834dba701f72ea17ee51cc52",
+      "bytes": 58730
+    },
+    "Web/courses/qajars/assets/audio/qajar_week6_constitutional_revolution.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b6b519ffe265eb2a551d83430e48dcbf63dda5fa",
+      "bytes": 104258
+    },
+    "Web/courses/qajars/assets/audio/qajar_week7_britain_russia_great_game.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6390851a0cb8b7d3fed3b62997a5218d9119e70b",
+      "bytes": 108248
+    },
+    "Web/courses/qajars/assets/audio/qajar_week8_women_political_life.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0d5e92979d1ba0ccde5e33d0bc35c90a7e2be487",
+      "bytes": 103203
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_13_final_jeopardy.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "deb1b5afc77a7d182da09e675e4fb174cf768ae5",
+      "bytes": 92250
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_comeback.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "91b12b1440dd569e66760aad4bc8a8a13f6827f9",
+      "bytes": 48813
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_final.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "082afca8e76929ece8b8b520d378e2858e63da65",
+      "bytes": 81425
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_handover.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6db4b7482228458ff576f43e4a1f9106fe220007",
+      "bytes": 39507
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_lead.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a6081dfe2503273f2d8acfa21109ea0360358a92",
+      "bytes": 58852
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_leave.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c493272ccf4c05904b6925215e6d55e918a06621",
+      "bytes": 82483
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_lockout.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2d9a1f53aa62a4a24889d17e776fd910c7a95d32",
+      "bytes": 58488
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_loss.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d210cf7c7c12738fba96b12d827acc68149ac490",
+      "bytes": 61821
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_01_do_not_look_pleased.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "09372e332e8f13d1d2ef737f88d8d7fe72edbf2a",
+      "bytes": 48925
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_02_somebody_did_the_reading.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "808d9cd44358133ab6e901ee8b3b37897a5253ba",
+      "bytes": 44937
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_03_one_is_almost_impressed.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6f12c41d9bf65ad96abb304c81b64008c807d9b9",
+      "bytes": 35369
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_04_a_stopped_clock.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9a9ff53b8dd051debe83e39d412e394114e55cc8",
+      "bytes": 35174
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_05_mark_that_down_grudgingly.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4e564c25519beed188e76a9f988db9c54d2b7d59",
+      "bytes": 48036
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_06_a_mind_in_there.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ca7988ff9afeb277b66d07cbe55d7e349771505c",
+      "bytes": 40309
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_07_also_the_easy_one.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "1fb92d198afd78b773a04b5a4d95943c08e3c1ec",
+      "bytes": 45453
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_08_stop_fidgeting.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d5249b479eff489258805c1a5d520aa80360e625",
+      "bytes": 44982
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_09_a_book_singular.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0746248217d55c9b80a000274e2a745efa521c86",
+      "bytes": 41591
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_10_a_long_way_up.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fddfd929492274f83ea6476c2b912ab710a64e41",
+      "bytes": 53881
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_11_too_much_confidence.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e0f08862b7fec4a2854fd2868e42dd2c030e668f",
+      "bytes": 67973
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_12_i_had_money_on_it.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "21b410e1c83e5348334eac84ba7b58974c3058f1",
+      "bytes": 44076
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_13_shall_i_get_you_a_sherry.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9880b0d8cd85837c9c14119dbfa3c83ff4cb2ac0",
+      "bytes": 34162
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_14_your_tutor_would_be_surprised.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5a3275fc589157eed2b4790a07a2dd446b9b496d",
+      "bytes": 51482
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_15_right_occasionally.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "824ef65971adc4ddab04b989873c07509dd75432",
+      "bytes": 55685
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_right_16_it_rarely_visits.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6455fbd68b23c1106abd28c8694907259e7a0508",
+      "bytes": 53524
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_start_double.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ae3890a8699df2eec80bf2540ceef9d23cece431",
+      "bytes": 92603
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_start_single.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f8f2d850b5b7376a8e0575e1540e01014b672218",
+      "bytes": 59517
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_streak.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5cb2fe64e4ee84547e5ab821d63661fd55b8f30b",
+      "bytes": 40836
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_timeout.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "42c4ce0658d8c148bde9884ce610e736e1ba81bf",
+      "bytes": 53834
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wager.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e191add7fd21835b0ffb565fdceafd67d319c968",
+      "bytes": 69193
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week1_russo_iranian_wars.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "53c8835bd4368af0239e4e0f3a9f6bbd543a3ce6",
+      "bytes": 131924
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week2_ulama_authority.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e34440807b65c4c6fee40fbe5f1219febc4bf514",
+      "bytes": 98324
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week3_army_reform.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9e2eda214ee4bd73139b9eab13487615c1ded343",
+      "bytes": 108164
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week4_reformist_thought.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9763f38a1b016ca728d27229f027f0c1bcc49828",
+      "bytes": 90430
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week5_tobacco_protest.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e193b722a1df94b89248d3933e3d7d397bc1fce6",
+      "bytes": 114405
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week6_constitutional_revolution.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "08b2287480d219ec1b519bf3af83cff778dfca0c",
+      "bytes": 113605
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week7_britain_russia_great_game.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e7caac0e03210f4cc5543b86896f79486b270cb2",
+      "bytes": 98474
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_week8_women_political_life.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "528e8d414d1a45ee196a048fa33ea11f644b7c6d",
+      "bytes": 118349
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_welcome.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "54a12bbf1969cb371ae22eebe4299f597c2044ee",
+      "bytes": 165235
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_win.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "19e865d27ff8095cec1325b8bc7b27f36d09baa8",
+      "bytes": 73831
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_01_said_with_conviction.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ea2ab8e979762d87cf6cbd6d071d504ff550e414",
+      "bytes": 52036
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_02_one_admires_the_certainty.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0ac6cd14cef012bb4afdba8c1f837dd405913f75",
+      "bytes": 47060
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_03_so_very_sure.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6ba0b2082ad5e1ca0325245ba72cc2f913b489a5",
+      "bytes": 46592
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_04_considered_reading.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fd9236faf342df6779a4e04886ff3aa6b552ea8d",
+      "bytes": 46734
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_05_not_history_a_mood.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e2c071d0972a230daa0a97366035b0c763189253",
+      "bytes": 48119
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_06_confidently_though.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2bc5dcd0215d83bee5fd22bd1e904b2e8269118f",
+      "bytes": 47298
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_07_oh_dear_no.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "cc6ec17e599c05e8ed41cd3650e223941f5bdfc0",
+      "bytes": 25161
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_08_your_seminar_group.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "aaeef1954bd1155edac1de915a6e03025fe1fcdc",
+      "bytes": 41629
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_09_never_been_given.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "8964aa9426079c522db8d55a837721ee8a41e38b",
+      "bytes": 65954
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_10_hereditary.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "19e60284fd6bd3536fd74e8f1de3ac4b5ac09fe7",
+      "bytes": 54584
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_11_sit_with_it.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a42a1221c9078961afee6e1d9ee5f9912ed4eccd",
+      "bytes": 25610
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_12_pretend_we_did_not_hear.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "42851a4c55d92ae92d7f83d8b934da913d50c3b2",
+      "bytes": 32877
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_13_bold_baseless_and_brisk.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "2e8f9ac1c80ad196980f9f7ac0453000007d8230",
+      "bytes": 50526
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_14_a_publisher_is_weeping.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "af19a503bf5714a2629e17e440a6a1436fddc4cd",
+      "bytes": 38512
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_15_hoped_you_would_surprise_me.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f7afe6f9a30f35a95b590aff53ddec3516b19b65",
+      "bytes": 48688
+    },
+    "Web/courses/qajars/assets/audio/stephanie_qajars_wrong_16_do_not_explain_it.m4a": {
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f411e50a27a8ac5139c8f49801fdd56b9ade449e",
+      "bytes": 58439
+    }
+  }
+}

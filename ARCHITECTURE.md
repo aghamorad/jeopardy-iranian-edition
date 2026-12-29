@@ -80,7 +80,8 @@ MAIN's play file, `Web/data/clues.js`, is a derived copy re-serialised as `windo
 generated from the archive by `Tools/render_bank.py` through a fixed field map.
 `python3 Tools/render_bank.py --check` detects drift, and a hand edit to the play file is
 overwritten by the next run. **Writing a MAIN clue means editing the archive, then
-regenerating.** Every clue carries book, author, chapter, page and the source passage;
+regenerating.** The archive carries source evidence; the public play bank includes book, author and
+page where applicable but does not include supporting passages or editorial rationales.
 `Docs/ASSET_CREDITS.md` covers asset provenance.
 
 The two shapes do not share field names — the archive uses `clue_text` /

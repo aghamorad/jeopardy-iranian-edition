@@ -1,12 +1,13 @@
 name: Publish the web show
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Web/**"
-      - ".github/workflows/pages.yml"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Explicitly publish this game to the external channel"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +20,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ inputs.publish == true }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -34,8 +36,8 @@ jobs:
       # whatever was in `Web/` with nothing asked of it — the same tree `itch.yml`
       # gates before it will push it to the store page. One build, so one gate:
       # a malformed bank or a broken handshake must not reach the front door.
-      - name: Check the build before publishing it
-        run: node Tools/check_web.js
+      - name: Check the release projection before publishing it
+        run: bash verify_release_projection.sh
 
       - uses: actions/configure-pages@v5
         with:

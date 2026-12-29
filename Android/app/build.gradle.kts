@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.nio.file.Files
 
 plugins {
     id("com.android.application")
@@ -98,10 +99,13 @@ val verifyWeb by tasks.registering {
         for (required in listOf("data/clues.js", "data/clues_fa.js", "i18n.js", "app.js")) {
             require(staged.resolve(required).isFile) { "staged Web tree is missing $required" }
         }
+        project.exec { commandLine("python3", rootProject.file("../Tools/ship_guard.py").absolutePath, "compare", staged.absolutePath) }
         val expected = source.walkTopDown().filter { it.isFile && it.name != ".DS_Store" }
             .map { it.relativeTo(source).path }.toSet()
         val actual = staged.walkTopDown().filter { it.isFile && it.name != ".DS_Store" }
             .map { it.relativeTo(staged).path }.toSet()
+        val changed = (expected intersect actual).filter { Files.mismatch(source.resolve(it).toPath(), staged.resolve(it).toPath()) != -1L }
+        require(changed.isEmpty()) { "staged Web file bytes differ: ${changed.take(5)}" }
         val missing = expected - actual
         val extra = actual - expected
         require(missing.isEmpty() && extra.isEmpty()) {

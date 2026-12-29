@@ -9,25 +9,21 @@
    Splash Screen.png, Lobby Screen.png, Category Choice Sample Image.png
    (all 1672x941). Geometry below is scaled from those. */
 
-/* The Persian face. Vazirmatn was named first in --fa from the start but was
-   never actually bundled, so every Persian glyph on the stage was falling
-   through to macOS Geeza Pro — correct, but a system default rather than a
-   decision. IRANSansWeb ships here in three weights. The TTFs are ~58 KB each
-   and the whole build is 11 MB, so subsetting to woff2 would save nothing
-   worth the toolchain. */
+/* Persian font binaries are not redistributed. Use IRANSansWeb when
+   installed on this device; otherwise retain the original system fallback. */
 @font-face {
   font-family: "IRANSansWeb";
-  src: url("assets/fonts/IRANSansWeb-Regular.ttf") format("truetype");
+  src: local("IRANSansWeb Regular"), local("IRANSansWeb");
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "IRANSansWeb";
-  src: url("assets/fonts/IRANSansWeb-Medium.ttf") format("truetype");
+  src: local("IRANSansWeb Medium");
   font-weight: 500; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "IRANSansWeb";
-  src: url("assets/fonts/IRANSansWeb-Bold.ttf") format("truetype");
+  src: local("IRANSansWeb Bold");
   font-weight: 700; font-style: normal; font-display: swap;
 }
 
@@ -613,8 +609,8 @@ html[dir="rtl"] .boot-fill { transform-origin: right center; }
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     0 18px 44px rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(20px) saturate(130%);
-  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
   animation: more-apps-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes more-apps-in {
@@ -842,8 +838,8 @@ html[dir="rtl"] #screen-lobby .menu .pill {
   background-repeat: no-repeat;
   background-position: -140% 0, 0 0, 0 0, 0 0;
   box-shadow: var(--pill-depth);
-  backdrop-filter: blur(17px) saturate(150%);
-  -webkit-backdrop-filter: blur(17px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
   text-shadow: var(--halo);
   font-size: clamp(9.5px, 0.78vw, 12.5px);
   letter-spacing: var(--caps); text-transform: uppercase;
@@ -1030,8 +1026,8 @@ html[dir="rtl"] #screen-lobby .menu .pill {
     inset 0 -1px 0 rgba(255,255,255,0.08),
     0 3px 8px -4px rgba(0,0,0,0.55),
     0 16px 34px -20px rgba(0,0,0,0.92);
-  backdrop-filter: blur(17px) saturate(150%);
-  -webkit-backdrop-filter: blur(17px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
 }
 .segmented button {
   min-width: clamp(44px, 4.4vw, 62px);
@@ -1492,8 +1488,8 @@ html[dir="rtl"] #screen-lobby .menu .pill {
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: clamp(16px, 1.7vw, 28px);
   background: rgba(10, 10, 12, 0.40);
-  -webkit-backdrop-filter: blur(30px) saturate(160%);
-  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
   box-shadow:
     0 26px 70px rgba(0, 0, 0, 0.55),
     0 2px 10px rgba(0, 0, 0, 0.35),
@@ -1820,8 +1816,8 @@ html[dir="rtl"] #screen-lobby .menu .pill {
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: clamp(14px, 1.5vw, 24px);
   background: rgba(10, 10, 12, 0.50);
-  backdrop-filter: blur(30px) saturate(160%);
-  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
   box-shadow:
     0 26px 70px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -2023,7 +2019,11 @@ html[dir="rtl"] #screen-lobby .menu .pill {
     inset 0 1px 0 rgba(255, 255, 255, 0.20);
 }
 .overlay-card .eyebrow { text-align: center; margin-bottom: 4px; }
-.overlay-card .pill { width: 100%; }
+.overlay-card .eyebrow[tabindex="-1"] { font-size: clamp(12px, 1vw, 14px); }
+.overlay-card .eyebrow[tabindex="-1"]:focus { outline: none; } /* static dialog title, not a control */
+.overlay-card button.pill { width: 100%; min-width: 0; }
+/* The keyboard legend is a keycap, not the full-width Close button. */
+.overlay-card kbd.glyph.pill { width: auto; min-width: 3.1em; min-height: 0; }
 .overlay-row { display: flex; flex-direction: column; gap: 8px; }
 .overlay-row .setup-label { flex: none; }
 /* Every control in the card runs edge to edge — the CLOSE pill is `width: 100%` —
@@ -2118,8 +2118,9 @@ html[dir="rtl"] #screen-lobby .menu .pill {
    screen and a phone drops every one of them. Edge to edge like everything else
    in that card, with the version set in the corners' own mono face. */
 .update-row {
+  position: relative; /* anchor its chevron inside the row, not to the overlay/viewport */
   display: flex; align-items: center; gap: 10px;
-  width: 100%; padding: 11px 34px 11px 14px;
+  width: 100%; padding-block: 11px; padding-inline: 14px 34px; min-height: 44px;
   border-radius: 12px; border: 1px solid var(--hair-soft);
   background: rgba(0, 0, 0, 0.3);
   font: inherit; color: var(--ink-dim); text-align: start; cursor: pointer;
@@ -3132,7 +3133,8 @@ html[dir="rtl"] .cat-name {
    natural direction is already right-to-left; these are the boxes that were
    explicitly left-aligned or right-aligned in the English layout. */
 [dir="rtl"] .overlay-copy { text-align: right; }
-[dir="rtl"] .overlay-row { flex-direction: row-reverse; }
+/* Rows stack the label above its control in BOTH languages. Inherited RTL
+   already mirrors inline alignment; reversing the flex axis crushes the controls. */
 [dir="rtl"] .name-field input { text-align: right; }
 [dir="rtl"] .setup-label { text-align: right; }
 
@@ -3486,8 +3488,8 @@ html[dir="rtl"] .cat-name {
   border-top: 1px solid rgba(255,255,255,0.16);
   background: linear-gradient(180deg,
     rgba(8,9,10,0.10), rgba(8,9,10,0.62) 42%, rgba(5,6,7,0.90));
-  backdrop-filter: blur(17px) saturate(126%);
-  -webkit-backdrop-filter: blur(17px) saturate(126%);
+  backdrop-filter: blur(10px) saturate(126%);
+  -webkit-backdrop-filter: blur(10px) saturate(126%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.07);
   min-width: 0; overflow: hidden;
 }

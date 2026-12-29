@@ -1,0 +1,11 @@
+# Sealed Final, online seats and retained guest input
+
+Baseline: f9cc0b97a7f4f290ed7e5bdf7078b6d94fb1bf86. Real defects and fixtures in the shipping Web engine, not the historical Swift simulation.
+
+- A Final response immediately moved a score, sounded a positive/negative result, painted the correct option and sent its index to phones while the next contestant was still answering the same question. A shared written response or robot typing could expose its text. The new neutral receipt seals each result; last response settles all wagers once and reveals source and answer. Write-in mode no longer sends the four options. The previous clue's verdict no longer travels over a new wager.
+- The guest's handset wrote the host's UI language into its own preferences. The host now changes that room's display temporarily; leaving restores the previous language.
+- Zero was treated as “no wager yet,” so a fresh room update silently replaced a deliberately selected zero. A missing middle seat cut the third contestant out of a new game. Null now means unset, and the roster honors the highest occupied seat.
+- Remote snapshots recreated the editing field, dropping keyboard focus and the Persian selection on a repeated picture; a new clue of the same shape kept the previous draft. Retain the same DOM field for the same clue and seat; reset it for a new turn.
+- Malformed shared links no longer resolve a valid ID prefix or overwrite the saved edition. Category labels that happen to name object methods deal normally. A fractional cell selection cannot change a board.
+
+Run `node Tools/check_web.js` (includes the 14 new synthetic tests), then `python3 Tools/test_game_browser.py` with installed Chromium/Chrome. No downloads, network, real contestants, corpus, or sound are needed for the latter or for the synthetic tests. Save the browser's four booleans. The tests drive the real engine using fixture state, not an installed app. A real iPhone/Android IME, live peer reconnect, accessibility and installed bundle checks are independent release gates. This game does not offer a persistent match save; these tests cover edition/language preferences and in-session guest state, not crash-resume.

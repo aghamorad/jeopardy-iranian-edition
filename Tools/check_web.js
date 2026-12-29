@@ -245,3 +245,6 @@ for (const ref of new Set(refs)) {
 }
 
 console.log('PASS: i18n parity, reversible numerals, 600 boards, gloss-free buttons, bank shape/identity/immutability, match guards, three seats, guest handshake, stale transport events, parenthetical glosses, host caption/clip pairing and front-door references.');
+
+// The Pages / itch release gate must test actual Final and guest state transitions too.
+require('node:child_process').execFileSync(process.execPath, ['--test', path.join(__dirname, 'test_game_fairness.js')], {stdio:'inherit'});

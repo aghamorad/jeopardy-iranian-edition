@@ -7,17 +7,8 @@ export SWIFT_MODULECACHE_PATH="${SWIFT_MODULECACHE_PATH:-$PROJECT_DIR/.build/Mod
 export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$PROJECT_DIR/.build/ClangModuleCache}"
 mkdir -p "$SWIFT_MODULECACHE_PATH" "$CLANG_MODULE_CACHE_PATH"
 
-"$PROJECT_DIR/build_release.sh"
-APP_BUNDLE="$PROJECT_DIR/dist/Genius Iranian Edition.app"
-echo "Launching Genius! — Iranian Edition (Apple Silicon Native)..."
-
-# Quit any previous instance
-killall JeopardyApp >/dev/null 2>&1 || true
-sleep 0.4
-
-if open -n "$APP_BUNDLE" --args "$@" 2>/dev/null; then
-    echo "Launched via LaunchServices."
-else
-    echo "Launching binary directly..."
-    exec "$APP_BUNDLE/Contents/MacOS/JeopardyApp" "$@"
-fi
+mkdir -p "$PROJECT_DIR/dist"
+OUT="$(mktemp -d "$PROJECT_DIR/dist/local-run.XXXXXXXX")"
+GENIUS_OUTPUT_DIR="$OUT" "$PROJECT_DIR/build_release.sh"
+echo "Opening the verified local build; other sessions remain untouched."
+open "$OUT/Genius Iranian Edition.app" --args "$@"

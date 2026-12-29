@@ -258,8 +258,11 @@
     mirror('#screen-board .rail-fa .rail-list li', id, egos.concat(pick('board.rail.', 5)));
   }
 
+  var worn = false;
   function wear(id) {
     var mine = id === 'qajars';
+    if (!mine && !worn) return;
+    worn = mine;
     ['en', 'fa'].forEach(function (lang) {
       var from = mine ? COURSE[lang] : ORIG[lang];
       var bag = BAGS[lang];
@@ -760,8 +763,11 @@
     enqueue(BEAT[d.name]);
   });
 
+  document.addEventListener('editionleave', function (e) {
+    if (e.detail && e.detail.id === 'qajars') wear('');
+  });
   document.addEventListener('editionchange', function (e) {
-    wear(e.detail && e.detail.id);
+    if (e.detail && e.detail.id === 'qajars') wear('qajars');
   });
 
   if (window.peekEdition && window.peekEdition() === 'qajars') wear('qajars');

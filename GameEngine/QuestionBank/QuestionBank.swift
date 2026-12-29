@@ -6,6 +6,31 @@ public final class QuestionBank {
     public private(set) var allClues: [Clue] = []
     public private(set) var persianCopy: [String: PersianClueCopy] = [:]
 
+    // Index positions, not copies of the large clue records. One new snapshot
+    // per successful bank load; category spellings and source order stay exact.
+    private var positionsByCategory: [String: [Int]] = [:]
+    private var namesByRound: [GameRound: [String]] = [:]
+    private var allCategoryNames: [String] = []
+    private var finalPositions: [Int] = []
+
+    private func replaceBank(with clues: [Clue]) {
+        var positions: [String: [Int]] = [:]
+        var byRound: [GameRound: Set<String>] = [:]
+        var names: Set<String> = []
+        var finals: [Int] = []
+        for (index, clue) in clues.enumerated() {
+            positions[clue.category.lowercased(), default: []].append(index)
+            names.insert(clue.category)
+            byRound[clue.round, default: []].insert(clue.category)
+            if clue.round == .final { finals.append(index) }
+        }
+        allClues = clues
+        positionsByCategory = positions
+        namesByRound = byRound.mapValues { $0.sorted() }
+        allCategoryNames = names.sorted()
+        finalPositions = finals
+    }
+
     public init() {
         loadClues()
     }
@@ -31,14 +56,14 @@ public final class QuestionBank {
         // 1. Direct bundle resourceURL (inside .app/Contents/Resources)
         if let resURL = Bundle.main.resourceURL?.appendingPathComponent("verified_clues.json"),
            let decoded = decodeBank(at: resURL) {
-            self.allClues = decoded
+            replaceBank(with: decoded)
             return
         }
 
         // 2. Standard bundle resource lookup
         if let bundleURL = Bundle.main.url(forResource: "verified_clues", withExtension: "json"),
            let decoded = decodeBank(at: bundleURL) {
-            self.allClues = decoded
+            replaceBank(with: decoded)
             return
         }
 
@@ -51,7 +76,7 @@ public final class QuestionBank {
 
         for path in candidatePaths {
             if let decoded = decodeBank(at: URL(fileURLWithPath: path)) {
-                self.allClues = decoded
+                replaceBank(with: decoded)
                 return
             }
         }
@@ -94,24 +119,25 @@ public final class QuestionBank {
     }
 
     public func getClues(forCategory category: String) -> [Clue] {
-        allClues.filter { $0.category.lowercased() == category.lowercased() }
+        (positionsByCategory[category.lowercased()] ?? []).map { allClues[$0] }
     }
 
     public func clues(for category: String, round: GameRound) -> [Clue] {
-        allClues.filter { $0.category.lowercased() == category.lowercased() && $0.round == round }
+        (positionsByCategory[category.lowercased()] ?? []).compactMap { index in
+            let clue = allClues[index]
+            return clue.round == round ? clue : nil
+        }
     }
 
     public var availableCategories: [String] {
-        Array(Set(allClues.map { $0.category })).sorted()
+        allCategoryNames
     }
 
     public func categories(for round: GameRound) -> [String] {
-        let roundClues = allClues.filter { $0.round == round }
-        return Array(Set(roundClues.map { $0.category })).sorted()
+        namesByRound[round] ?? []
     }
 
     public func randomFinalClue() -> Clue? {
-        let finals = allClues.filter { $0.round == .final }
-        return finals.randomElement() ?? allClues.first
+        finalPositions.randomElement().map { allClues[$0] } ?? allClues.first
     }
 }

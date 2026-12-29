@@ -1,6 +1,28 @@
-![GENIUS! — The Iranian Edition](.github/assets/logo-banner.png)
+![GENIUS! — The Iranian Edition](Web/assets/logo-wordmark.png)
 
 # GENIUS! — Iranian Edition (نابغه! — نسخهٔ ایرانی)
+
+
+## Version 2.1.2 — full audio release source
+
+This distribution retains the show's existing 281 owner-provided audio assets,
+including soundtrack, effects and host/course voices, without changing their
+bytes. Play the extracted Web folder locally with your browser or build the
+Mac app from this Git checkout. The archived silent edition is a separate
+optional distribution, not a substitute for this one.
+
+No commercial Persian font files are distributed; the original preferred face
+may be used if it is installed on your own device. The Web banks retain all
+6,051 aligned MAIN questions per language and all three course editions.
+Private authoring evidence, raw source passages, historical versions and audio
+masters are intentionally absent from this public release projection. The
+legacy native engine's archival provenance tests and generator require a
+separate owner-held archive; do not invent or publish that evidence.
+
+The public installer links refer to **actually listed release assets**. Older
+installers and the existing hosted site may remain on their previous version
+until they are separately built, verified and explicitly deployed. GitHub
+stable releases are the update authority; the Pages feed is a fallback only.
 
 [![Play on GitHub](https://img.shields.io/badge/Play%20on-GitHub-24292F?style=for-the-badge&logo=github&logoColor=white)](https://aghamorad.github.io/jeopardy-iranian-edition/)
 [![Browse releases](https://img.shields.io/badge/Browse-GitHub%20Releases-24292F?style=for-the-badge&logo=github&logoColor=white)](https://github.com/aghamorad/jeopardy-iranian-edition/releases/latest)
@@ -23,7 +45,7 @@ Play it in a browser: <https://aghamorad.github.io/jeopardy-iranian-edition/>
 
 At the splash you choose a language, and everything downstream follows: the menus, the
 board, the clues, the rulings, the host's snark. Persian is the same show with the same
-4,167 clues written right-to-left in IRANSansWeb. It carries a `[BETA]`
+6,051 aligned clues per language. Persian is written right-to-left with IRANSansWeb when installed locally, otherwise the device fallback. It carries a `[BETA]`
 seal while the host is still speaking English.
 
 It is one build. There is no separate Persian download, and no version of the game that
@@ -78,7 +100,7 @@ zip does. Take the zip if you want the show without installing anything.
 
 Same clue bank, music, host voice, and icon in all four versions. The
 Mac one has both architectures inside a single binary. The iPhone one is the entire show
-packed up; it never asks the network for anything.
+packed up; a local match needs no network. Online play and a requested update check use the network.
 
 The one place the three are not interchangeable is the buzz in your hand. No version of
 Safari has ever had a Vibration API, so in a browser on an iPhone the buzz is drawn and
@@ -88,13 +110,9 @@ you to it, iOS's error pattern when you jump the lamp. Android browsers feel it 
 
 ### Installation and signing
 
-The Mac app is ad-hoc signed but not notarized. On a Mac, Gatekeeper may still ask for
-confirmation: right-click the app, choose **Open**, then **Open** again in the dialog. Or
-clear the flag once:
+In the private QA build, the update card checks only when opened. On Mac and Android it opens the official release page; on iOS it opens SideStore, or the release page if SideStore is unavailable. It never silently replaces the running game. On the web, a requested refresh updates only this game and keeps other offline apps intact.
 
-```bash
-xattr -dr com.apple.quarantine "/Applications/Genius Iranian Edition.app"
-```
+The Mac QA build is ad-hoc signed, not notarized. Keep Gatekeeper in place; a notarized public build and an actual upgrade/rollback test are separate release requirements.
 
 The Android APK is self-signed and installable directly. Android will ask you to allow the
 browser or file manager to install unknown apps. Keep the same APK signing key for future
@@ -129,9 +147,10 @@ account.
 
 ## The clues have receipts
 
-There are 4,167 clues in each language. Every one carries the work it came from, the
-author, the page, and the passage the clue was pulled out of. A source page without a
-printed section heading keeps its chapter field empty rather than inventing a label.
+There are 6,051 clues in each language. Public play rows include book, author and page
+where applicable. Supporting passages and editorial rationales stay in the archive;
+they are not sent to players or included in the shipped Web bank. A missing chapter
+heading is not invented.
 
 Sixty-one books are behind that bank, shelved by period:
 
@@ -146,7 +165,7 @@ Sixty-one books are behind that bank, shelved by period:
 | Society, culture & ideas | 12 |
 | New additions, 2026-09 | 12 |
 
-The bank runs across 886 categories and 4,167 clues, from Safavid chronicles to cinema
+The bank runs across 1,298 category titles and 6,051 clues, from Safavid chronicles to cinema
 history to the 1953 coup. Single-round clues are worth 10 to 200 million toman; the Double
 round runs from 20 to 200.
 
@@ -179,11 +198,11 @@ Needs macOS 14 or later and Swift 5.9 or later.
 ./run_game.sh
 ```
 
-That compiles a release build, assembles `dist/Genius Iranian Edition.app`, and launches
+That compiles a release build, assembles a fresh bundle in a unique folder under `dist/`, and launches
 it. To get the bundle without the launch:
 
 ```bash
-./build_release.sh
+GENIUS_OUTPUT_DIR="$(mktemp -d)" ./build_release.sh --universal
 ```
 
 Tests:
