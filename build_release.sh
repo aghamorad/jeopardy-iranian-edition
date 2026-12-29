@@ -83,6 +83,8 @@ APP_BUNDLE="$TMP_STAGE/Genius Iranian Edition.app"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
 cp "$BIN_DIR/JeopardyApp" "$APP_BUNDLE/Contents/MacOS/JeopardyApp"
+# Remove local build paths in debug symbols from the isolated executable before its final signature.
+xcrun strip -S "$APP_BUNDLE/Contents/MacOS/JeopardyApp"
 chmod +x "$APP_BUNDLE/Contents/MacOS/JeopardyApp"
 
 printf "APPL????" > "$APP_BUNDLE/Contents/PkgInfo"
